@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherPulse // ESP32 Wi-Fi Spatial Intelligence & Security Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pearl: '#F8FAFC',
+            prismCyan: '#06B6D4',
+            prismViolet: '#8B5CF6',
+            prismCoral: '#F43F5E',
+            prismAmber: '#F59E0B',
+            prismEmerald: '#10B981',
+          },
+          animation: {
+            'blob': 'blob 10s infinite',
+            'float': 'float 4s ease-in-out infinite',
+            'float-delayed': 'float 4.5s ease-in-out 1.5s infinite',
+            'spin-slow': 'spin 12s linear infinite',
+            'pulse-ring': 'pulseRing 2.5s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+            'shimmer': 'shimmer 2.8s linear infinite',
+          },
+          keyframes: {
+            blob: {
+              '0%': { transform: 'translate(0px, 0px) scale(1)' },
+              '33%': { transform: 'translate(28px, -36px) scale(1.08)' },
+              '66%': { transform: 'translate(-22px, 20px) scale(0.94)' },
+              '100%': { transform: 'translate(0px, 0px) scale(1)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            pulseRing: {
+              '0%': { transform: 'scale(0.85)', opacity: '0.8' },
+              '100%': { transform: 'scale(2.1)', opacity: '0' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '200% 0' },
+              '100%': { backgroundPosition: '-200% 0' },
+            }
+          }
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Bright Daylight Architectural Dot Grid */
+    .bg-prism-dots {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1.25px, transparent 1.25px);
+      background-size: 28px 28px;
+    }
+
+    /* Frosted Glass Cards in Daylight Theme */
+    .glass-day {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(99, 102, 241, 0.04);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-day:hover {
+      box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.13), 0 8px 16px -4px rgba(6, 182, 212, 0.08);
+      border-color: rgba(165, 180, 252, 0.85);
+    }
+
+    /* Vibrant Aurora Gradient Text */
+    .text-aurora {
+      background: linear-gradient(135deg, #0284C7 0%, #7C3AED 45%, #F43F5E 85%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Animated Shimmer Button */
+    .btn-aurora {
+      background: linear-gradient(110deg, #06B6D4 0%, #6366F1 45%, #EC4899 75%, #06B6D4 100%);
+      background-size: 200% 100%;
+      animation: shimmer 4s linear infinite;
+    }
+
+    /* Smooth View & Tab Entrance */
+    .view-enter {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Flowing SVG Data Dash */
+    .dash-flow {
+      stroke-dasharray: 8 8;
+      animation: dashMove 1.4s linear infinite;
+    }
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -32;
+      }
+    }
+
+    /* Choreographed Home Page Scroll-Reveal & Spring Animations */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .reveal-pop {
+      opacity: 0;
+      transform: scale(0.9) translateY(18px);
+      transition: opacity 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-pop.is-visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Animated Gradient Border Glow on Hover */
+    .card-aurora-hover {
+      position: relative;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .card-aurora-hover:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 22px 44px -10px rgba(124, 58, 237, 0.16), 0 8px 20px -4px rgba(6, 182, 212, 0.12);
+    }
+
+    /* Choreographed Staggered Entrance for All 7 Studio Modules */
+    .module-stagger {
+      opacity: 0;
+      transform: translateY(22px) scale(0.975);
+    }
+    .module-stagger.stagger-in {
+      animation: moduleSpringIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes moduleSpringIn {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.975);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Live Sonar & LED Glow Pulse */
+    @keyframes ledBreathe {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 0 10px rgba(124, 58, 237, 0); transform: scale(1.03); }
+    }
+    .animate-led-breathe {
+      animation: ledBreathe 2.4s ease-in-out infinite;
+    }
+
+    /* Synthesis Progress Shimmer */
+    @keyframes progressSweep {
+      0% { width: 0%; }
+      35% { width: 42%; }
+      70% { width: 78%; }
+      100% { width: 100%; }
+    }
+    .animate-synthesis-bar {
+      animation: progressSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Bright Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6366F1;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-prism-dots min-h-screen flex flex-col font-sans antialiased relative selection:bg-violet-500/20 selection:text-violet-900">
+
+  <!-- Ambient Pastel Aurora Blobs (Fixed Background Layer) -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10 no-print">
+    <div class="absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full bg-cyan-300/35 mix-blend-multiply filter blur-3xl animate-blob"></div>
+    <div class="absolute top-12 -right-24 w-[480px] h-[480px] rounded-full bg-violet-300/35 mix-blend-multiply filter blur-3xl animate-blob" style="animation-delay: 2s;"></div>
+    <div class="absolute bottom-10 left-1/4 w-[440px] h-[440px] rounded-full bg-rose-200/40 mix-blend-multiply filter blur-3xl animate-blob" style="animation-delay: 4s;"></div>
+    <div class="absolute -bottom-24 right-1/4 w-[420px] h-[420px] rounded-full bg-amber-200/35 mix-blend-multiply filter blur-3xl animate-blob" style="animation-delay: 6s;"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- Feature Briefing Modal (Triggered from Home Page Module Cards) -->
+  <div id="feature-brief-modal" onclick="if(event.target === this) closeFeatureBriefModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-md p-4 no-print">
+    <div id="feature-brief-card" class="bg-white/95 border-2 border-violet-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl shadow-violet-500/20 space-y-5 relative overflow-hidden">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="brief-icon-box" class="w-14 h-14 rounded-2xl bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0 shadow-sm">
+            <i id="brief-icon" data-lucide="map-pin" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <span id="brief-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-violet-100 text-violet-700 uppercase tracking-wider">STUDIO MODULE BRIEF</span>
+            <h3 id="brief-title" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">1. Spatial Wi-Fi Heatmap</h3>
+          </div>
+        </div>
+        <button onclick="closeFeatureBriefModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors" aria-label="Close briefing">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p id="brief-summary" class="text-sm text-slate-600 leading-relaxed">
+        Detailed explanation of how this module processes ESP32 telemetry.
+      </p>
+
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+        <div class="text-[11px] font-mono font-bold text-slate-400 uppercase">Key Capabilities & Telemetry</div>
+        <ul id="brief-highlights" class="space-y-2 text-xs text-slate-700 font-medium"></ul>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+        <button onclick="closeFeatureBriefModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-xs transition-all">
+          Close Preview
+        </button>
+        <button id="brief-launch-btn" onclick="launchBriefedModule()" class="btn-aurora text-white font-display font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-violet-500/25 hover:scale-[1.03] active:scale-95 transition-all flex items-center gap-2">
+          <span>Open Module</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overall Wi-Fi Report Synthesis Overlay Modal -->
+  <div id="report-synthesis-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/35 backdrop-blur-md p-4 no-print">
+    <div class="bg-white/95 border-2 border-violet-200 rounded-3xl p-7 sm:p-9 max-w-md w-full shadow-2xl shadow-violet-500/20 text-center space-y-5 animate-float">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-500 via-violet-500 to-rose-500 p-[2px] shadow-lg shadow-violet-500/25">
+        <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
+          <i data-lucide="file-spreadsheet" class="w-8 h-8 text-violet-600 animate-pulse"></i>
+        </div>
+      </div>
+      <div>
+        <span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-violet-100 text-violet-700 uppercase tracking-wider">ESP32 MASTER COMPILER</span>
+        <h3 class="font-display font-extrabold text-xl text-slate-900 mt-2">Generating Overall Wi-Fi Report</h3>
+        <p id="synthesis-step-text" class="text-xs font-mono text-slate-500 mt-1.5">Aggregating ESP32 spatial RSSI & dead-zone coordinates...</p>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200">
+        <div id="synthesis-progress-bar" class="h-full btn-aurora rounded-full"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-[10px] font-mono text-slate-500 pt-1">
+        <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">✓ RSSI Grid</span>
+        <span class="px-2 py-1 rounded-lg bg-cyan-50 text-cyan-700 font-semibold">✓ WPA3 Audit</span>
+        <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold">✓ Anomalies</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       GLOBAL STICKY NAVIGATION HEADER
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 no-print">
+    <div class="max-w-[1560px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand Logo (Clicking returns to Home Page) -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-violet-500 to-rose-500 p-[2px] shadow-md shadow-violet-500/20 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
+            <i data-lucide="radar" class="w-6 h-6 text-violet-600 animate-spin-slow"></i>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">
+              Aether<span class="text-aurora">Pulse</span>
+            </span>
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded-full bg-gradient-to-r from-cyan-50 to-violet-50 text-violet-700 border border-violet-200">
+              ESP32-S3
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block font-medium">Spatial Wi-Fi Heatmap & Security Studio</p>
+        </div>
+      </button>
+
+      <!-- Center Navigation Links (Home vs Dashboard Toggle) -->
+      <div class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/80">
+        <button id="top-nav-home" onclick="navigateTo('home')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-violet-700 shadow-sm">
+          Home Overview
+        </button>
+        <button id="top-nav-dashboard" onclick="navigateTo('dashboard', 'heatmap')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Interactive Studio (7 Tools)
+        </button>
+      </div>
+
+      <!-- Right Status & CTA -->
+      <div class="flex items-center gap-2.5">
+        <div class="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span class="text-xs font-mono font-semibold text-emerald-700" id="header-esp-status">ESP32-S3 READY</span>
+        </div>
+
+        <button onclick="triggerOverallReportGeneration()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-violet-50 text-violet-700 font-display font-bold text-xs border border-violet-200 shadow-sm transition-all active:scale-95">
+          <i data-lucide="file-check-2" class="w-4 h-4 text-violet-600"></i>
+          <span>Overall Report</span>
+        </button>
+
+        <button onclick="navigateTo('dashboard', 'heatmap')" class="btn-aurora text-white font-display font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition-all active:scale-95 flex items-center gap-2">
+          <span>Launch Scanner</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       VIEW 1: VIBRANT HOME / LANDING PAGE (CHOREOGRAPHED ANIMATIONS)
+       ========================================================================= -->
+  <div id="view-home" class="flex-1">
+    <!-- Hero Section -->
+    <section class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-10 pb-16 lg:pt-14 lg:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Hero Copy (Staggered Entrance) -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="reveal-up inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-violet-200 shadow-sm" style="transition-delay: 50ms;">
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-rose-500 animate-ping"></span>
+            <span class="text-xs font-mono font-bold text-violet-700 uppercase tracking-wider">ESP32-S3 RF Telemetry Prototype v2.5</span>
+          </div>
+
+          <h1 class="reveal-up font-display font-extrabold text-4xl sm:text-5xl lg:text-[56px] leading-[1.12] tracking-tight text-slate-900" style="transition-delay: 140ms;">
+            Turn Invisible Wi-Fi Signals Into <span class="text-aurora">Living Color.</span>
+          </h1>
+
+          <p class="reveal-up text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl" style="transition-delay: 230ms;">
+            Map room-by-room RSSI signal strength using an ESP32 microcontroller, uncover dead zones & channel interference in real time, audit wireless security vulnerabilities, and generate an instant Overall Wi-Fi Master Report.
+          </p>
+
+          <!-- Primary Hero CTAs -->
+          <div class="reveal-up flex flex-wrap items-center gap-3.5 pt-2" style="transition-delay: 320ms;">
+            <button onclick="navigateTo('dashboard', 'heatmap')" class="btn-aurora text-white font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-xl shadow-violet-500/25 hover:scale-[1.03] transition-all flex items-center gap-2.5">
+              <i data-lucide="play-circle" class="w-5 h-5"></i>
+              <span>Launch Live Heatmap Scan</span>
+            </button>
+
+            <button onclick="triggerOverallReportGeneration()" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-violet-50 text-violet-800 font-display font-bold text-sm sm:text-base border-2 border-violet-200 shadow-md hover:border-violet-400 hover:scale-[1.02] transition-all flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-violet-600"></i>
+              <span>Generate Overall Wi-Fi Report</span>
+            </button>
+
+            <button onclick="navigateTo('dashboard', 'security')" class="px-5 py-3.5 rounded-2xl bg-white/90 hover:bg-emerald-50 text-slate-800 font-display font-bold text-sm border border-slate-200 shadow-sm hover:border-emerald-300 transition-all flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-500"></i>
+              <span>Wi-Fi Security Check</span>
+            </button>
+          </div>
+
+          <!-- Quick Trust Badges -->
+          <div class="reveal-up pt-3 flex flex-wrap items-center gap-5 text-xs font-medium text-slate-500" style="transition-delay: 410ms;">
+            <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> 2.4GHz & 5GHz Dual-Band</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-500"></i> Live ESP32 Patrol Simulation</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-violet-500"></i> 1-Click Overall PDF & JSON Report</span>
+          </div>
+        </div>
+
+        <!-- Right Hero Visual: Animated ESP32 Spatial Wave & Rover Showcase -->
+        <div class="lg:col-span-6 relative reveal-pop" style="transition-delay: 220ms;">
+          <!-- Floating Top-Left Metric Pill -->
+          <div class="hidden sm:flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/95 backdrop-blur-md border border-emerald-200 shadow-xl shadow-emerald-500/15 absolute -top-5 -left-4 z-20 animate-float">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="wifi" class="w-5 h-5 animate-pulse"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-mono text-slate-500">PEAK SIGNAL</div>
+              <div id="hero-live-rssi" class="text-sm font-mono font-bold text-emerald-600">-34 dBm (98% Strong)</div>
+            </div>
+          </div>
+
+          <!-- Floating Bottom-Right Security Pill -->
+          <div class="hidden sm:flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/95 backdrop-blur-md border border-rose-200 shadow-xl shadow-rose-500/15 absolute -bottom-5 -right-3 z-20 animate-float-delayed">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-mono text-slate-500">ANOMALY ENGINE</div>
+              <div class="text-sm font-mono font-bold text-rose-600">1 Evil-Twin Flagged</div>
+            </div>
+          </div>
+
+          <!-- Main Interactive Hero Showcase Card -->
+          <div class="glass-day rounded-3xl p-4 sm:p-6 border-2 border-white shadow-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                <span class="ml-2 text-xs font-mono font-semibold text-slate-500">LIVE_ESP32_SPATIAL_SCAN.STREAM</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-50 text-cyan-600 border border-cyan-200 animate-pulse">
+                ● SCANNING ROOM
+              </span>
+            </div>
+
+            <!-- Live Animated Mini-Radar Canvas on Home Page -->
+            <div class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 via-cyan-50/40 to-violet-50/40 border border-slate-200/80">
+              <canvas id="heroPreviewCanvas" class="w-full h-full block"></canvas>
+              <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="triggerOverallReportGeneration()" class="px-3.5 py-2 rounded-xl bg-white/95 hover:bg-emerald-600 text-slate-800 hover:text-white font-display font-bold text-xs shadow-md border border-slate-200 transition-all flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  <span>Compile Overall Report</span>
+                </button>
+                <button onclick="navigateTo('dashboard', 'heatmap')" class="px-3.5 py-2 rounded-xl bg-white/95 hover:bg-violet-600 text-slate-800 hover:text-white font-display font-bold text-xs shadow-md border border-slate-200 transition-all flex items-center gap-1.5">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                  <span>Open Full Canvas</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Telemetry Stats Strip with Live Count-Up -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-16">
+        <div class="reveal-up glass-day card-aurora-hover rounded-2xl p-5 border-t-4 border-t-cyan-500" style="transition-delay: 80ms;">
+          <div class="text-xs font-mono font-semibold text-cyan-600 uppercase">Spatial Precision</div>
+          <div class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">
+            <span class="count-up" data-target="0.25" data-decimals="2" data-suffix="m Grid">0.25m Grid</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Sub-meter RSSI & CSI triangulation</p>
+        </div>
+
+        <div class="reveal-up glass-day card-aurora-hover rounded-2xl p-5 border-t-4 border-t-violet-500" style="transition-delay: 160ms;">
+          <div class="text-xs font-mono font-semibold text-violet-600 uppercase">Integrated Suite</div>
+          <div class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">
+            <span class="count-up" data-target="7" data-decimals="0" data-suffix=" Live Modules">7 Live Modules</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Heatmap, Security, Spectrum & Radar</p>
+        </div>
+
+        <div class="reveal-up glass-day card-aurora-hover rounded-2xl p-5 border-t-4 border-t-rose-500" style="transition-delay: 240ms;">
+          <div class="text-xs font-mono font-semibold text-rose-600 uppercase">Threat Detection</div>
+          <div class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">
+            &lt; <span class="count-up" data-target="15" data-decimals="0" data-suffix="ms Alert">15ms Alert</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Deauth flood & Evil-Twin flagging</p>
+        </div>
+
+        <div class="reveal-up glass-day card-aurora-hover rounded-2xl p-5 border-t-4 border-t-emerald-500" style="transition-delay: 320ms;">
+          <div class="text-xs font-mono font-semibold text-emerald-600 uppercase">Coverage Accuracy</div>
+          <div class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">
+            <span class="count-up" data-target="98.4" data-decimals="1" data-suffix="%">98.4%</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Auto-generated PDF & JSON reports</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Animated Workflow Section with Flowing Data Connector -->
+    <section class="max-w-[1440px] mx-auto px-4 sm:px-8 py-12">
+      <div class="reveal-up text-center max-w-2xl mx-auto mb-12">
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-indigo-50 text-indigo-600 border border-indigo-200">HOW IT WORKS</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-3">From ESP32 Hardware to Overall Wi-Fi Report</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">Three automated stages transform raw 802.11 radio packets into vivid spatial intelligence.</p>
+      </div>
+
+      <div class="relative">
+        <!-- Animated SVG Connecting Line (Desktop) -->
+        <svg class="hidden md:block absolute top-14 left-[16%] right-[16%] w-[68%] h-8 pointer-events-none z-0" viewBox="0 0 800 30" fill="none">
+          <path d="M 10 15 L 790 15" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" />
+          <path d="M 10 15 L 790 15" stroke="url(#flowGrad)" stroke-width="3.5" stroke-linecap="round" class="dash-flow" />
+          <defs>
+            <linearGradient id="flowGrad" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#06B6D4" />
+              <stop offset="50%" stop-color="#8B5CF6" />
+              <stop offset="100%" stop-color="#F43F5E" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+          <!-- Step 1 -->
+          <div class="reveal-up glass-day card-aurora-hover rounded-3xl p-6 relative group" style="transition-delay: 100ms;">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-display font-extrabold text-lg flex items-center justify-center shadow-lg shadow-cyan-500/25 mb-4 group-hover:scale-110 transition-transform">
+              01
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900">ESP32-S3 Promiscuous Scan</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              The ESP32 sweeps across 2.4 GHz & 5 GHz channels capturing beacon frames, RSSI signal strength, noise floor, and MAC headers.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="reveal-up glass-day card-aurora-hover rounded-3xl p-6 relative group" style="transition-delay: 220ms;">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white font-display font-extrabold text-lg flex items-center justify-center shadow-lg shadow-violet-500/25 mb-4 group-hover:scale-110 transition-transform">
+              02
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900">Spatial Heatmap & Anomaly AI</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Coordinates map onto your floorplan in vibrant color gradients while our anomaly engine isolates dead zones and interference bursts.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="reveal-up glass-day card-aurora-hover rounded-3xl p-6 relative group" style="transition-delay: 340ms;">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white font-display font-extrabold text-lg flex items-center justify-center shadow-lg shadow-rose-500/25 mb-4 group-hover:scale-110 transition-transform">
+              03
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900">Overall Wi-Fi Master Report</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Verify WPA3/PMF encryption health, quarantine rogue clients on radar, and generate a complete Overall Wi-Fi Audit Report in one click.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 7 Interactive Feature Cards Grid -->
+    <section class="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 pb-16">
+      <div class="reveal-up flex flex-wrap items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-50 text-rose-600 border border-rose-200">7 MODULES INCLUDED</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-2">Explore Every Studio Module</h2>
+        </div>
+        <div class="flex items-center gap-4">
+          <button onclick="triggerOverallReportGeneration()" class="text-sm font-display font-bold text-emerald-600 hover:text-emerald-800 flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Generate Overall Report</span>
+          </button>
+          <button onclick="navigateTo('dashboard', 'heatmap')" class="text-sm font-display font-bold text-violet-600 hover:text-violet-800 flex items-center gap-1.5">
+            <span>Enter Full Workspace</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="home-features-grid">
+        <!-- Populated dynamically with staggered reveal animations -->
+      </div>
+    </section>
+
+    <!-- Bottom Vibrant CTA Banner with Overall Report Action -->
+    <section class="max-w-[1440px] mx-auto px-4 sm:px-8 pb-16">
+      <div class="reveal-pop rounded-3xl bg-gradient-to-r from-cyan-600 via-violet-600 to-rose-500 p-8 sm:p-12 text-white shadow-2xl shadow-violet-500/25 flex flex-wrap items-center justify-between gap-6 relative overflow-hidden">
+        <div class="max-w-2xl relative z-10">
+          <span class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-white/20 text-white uppercase">Complete Wi-Fi Audit Ready</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl mt-3">Generate Your Overall Wi-Fi Intelligence Report</h2>
+          <p class="text-sm sm:text-base text-white/90 mt-2">
+            Compile spatial heatmap coverage, dead zones, channel recommendations, rogue client radar, and security posture into one executive report—or jump into the live simulation.
+          </p>
+        </div>
+        <div class="relative z-10 flex flex-wrap items-center gap-3">
+          <button onclick="triggerOverallReportGeneration()" class="px-6 py-4 rounded-2xl bg-white text-violet-900 hover:bg-slate-50 font-display font-extrabold text-sm sm:text-base shadow-xl transition-all hover:scale-105 flex items-center gap-2">
+            <i data-lucide="file-check-2" class="w-5 h-5 text-violet-600"></i>
+            <span>Generate Overall Report</span>
+          </button>
+          <button onclick="navigateTo('dashboard', 'heatmap')" class="px-6 py-4 rounded-2xl bg-slate-900/25 hover:bg-slate-900/40 text-white border border-white/30 font-display font-bold text-sm sm:text-base transition-all hover:scale-105 flex items-center gap-2">
+            <span>Launch Studio</span>
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================================================
+       VIEW 2: INTERACTIVE 7-MODULE STUDIO DASHBOARD (BRIGHT PRISM UI)
+       ========================================================================= -->
+  <div id="view-dashboard" class="hidden flex-1 flex flex-col">
+    <!-- Colorful Sub-Navigation Tab Bar -->
+    <div class="bg-white/90 backdrop-blur-md border-b border-slate-200/90 sticky top-[68px] z-30 no-print">
+      <div class="max-w-[1560px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 overflow-x-auto">
+        <div class="flex items-center gap-1.5 min-w-max" id="dashboard-tabs">
+          <button data-tab="heatmap" onclick="switchTab('heatmap')" class="dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span>1. Spatial Heatmap</span>
+          </button>
+          <button data-tab="anomalies" onclick="switchTab('anomalies')" class="dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+            <span>2. Anomalies</span>
+            <span id="tab-anomaly-badge" class="px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-rose-100 text-rose-700">4</span>
+          </button>
+          <button data-tab="security" onclick="switchTab('security')" class="dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>3. Security Check</span>
+          </button>
+          <button data-tab="spectrum" onclick="switchTab('spectrum')" class="dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>4. Channel Spectrum</span>
+          </button>
+          <button data-tab="radar" onclick="switchTab('radar')" class="dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all">
+            <i data-lucide="crosshair" class="w-4 h-4"></i>
+            <span>5. Client Radar</span>
+          </button>
+          <button data-tab="report" onclick="switchTab('report')" class="dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>6. Diagnostic Report</span>
+          </button>
+          <button data-tab="hardware" onclick="switchTab('hardware')" class="dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            <span>7. ESP32 Node</span>
+          </button>
+        </div>
+
+        <button onclick="navigateTo('home')" class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-violet-700 hover:bg-violet-50 border border-slate-200 transition-all shrink-0">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Back to Home</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Workspace Container -->
+    <main class="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- ===================================================================
+           MODULE 1: SPATIAL HEATMAP & LIVE ESP32 PATROL SIMULATION
+           =================================================================== -->
+      <section id="tab-heatmap" class="dash-panel view-enter space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="module-stagger glass-day card-aurora-hover rounded-2xl p-4 border-l-4 border-l-emerald-500">
+            <div class="text-[11px] font-mono font-bold text-slate-400 uppercase">Live Probe RSSI</div>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="kpi-rssi" class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-600">-42</span>
+              <span class="text-xs font-mono text-slate-500">dBm</span>
+            </div>
+            <div id="kpi-zone" class="text-[11px] text-slate-500 mt-1">Zone: Active Scan Grid</div>
+          </div>
+
+          <div class="module-stagger glass-day card-aurora-hover rounded-2xl p-4 border-l-4 border-l-cyan-500">
+            <div class="text-[11px] font-mono font-bold text-slate-400 uppercase">Room Coverage</div>
+            <div class="text-2xl sm:text-3xl font-display font-extrabold text-cyan-600 mt-1">84.5%</div>
+            <div class="text-[11px] text-slate-500 mt-1">1 Shielded Dead Zone</div>
+          </div>
+
+          <div class="module-stagger glass-day card-aurora-hover rounded-2xl p-4 border-l-4 border-l-violet-500">
+            <div class="text-[11px] font-mono font-bold text-slate-400 uppercase">Detected APs</div>
+            <div class="text-2xl sm:text-3xl font-display font-extrabold text-violet-600 mt-1">5 Nodes</div>
+            <div class="text-[11px] text-slate-500 mt-1">1 Rogue Flagged</div>
+          </div>
+
+          <div class="module-stagger glass-day card-aurora-hover rounded-2xl p-4 border-l-4 border-l-rose-500">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono font-bold text-slate-400 uppercase">Scan Mode</span>
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            </div>
+            <div class="text-2xl sm:text-3xl font-display font-extrabold text-rose-600 mt-1">Auto-Patrol</div>
+            <div class="text-[11px] text-slate-500 mt-1">Click canvas to sample</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="module-stagger lg:col-span-8 glass-day card-aurora-hover rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-extrabold text-lg text-slate-900">Room Wi-Fi Spatial Heatmap & ESP32 Patrol</h2>
+                <p id="canvas-coords" class="text-xs font-mono text-slate-500">Pos: (50%, 50%) | Est: -44 dBm | Samples: 54</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="fp-office" onclick="setFloorplan('office')" class="fp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition-all">Tech Lab</button>
+                <button id="fp-home" onclick="setFloorplan('home')" class="fp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Smart Home</button>
+                <button id="fp-warehouse" onclick="setFloorplan('warehouse')" class="fp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Server Hall</button>
+              </div>
+            </div>
+
+            <div class="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-inner">
+              <canvas id="heatmapCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200 flex items-center gap-3 text-[11px] font-mono shadow-sm">
+                <span class="flex items-center gap-1 text-emerald-700 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>Strong</span>
+                <span class="flex items-center gap-1 text-amber-700 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Moderate</span>
+                <span class="flex items-center gap-1 text-rose-700 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Dead Zone</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="toggleScanSimulation()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-display font-bold text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1.5">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span id="text-toggle-scan">Pause Scan</span>
+                </button>
+                <button onclick="resetHeatmapPoints()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-xs transition-all active:scale-95">
+                  Clear Samples
+                </button>
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600 ml-1 cursor-pointer">
+                  <input id="toggle-waves" type="checkbox" checked class="accent-violet-600 rounded" />
+                  <span>RF Waves</span>
+                </label>
+              </div>
+
+              <div class="flex items-center gap-2 text-xs font-mono text-slate-600">
+                <span>Speed:</span>
+                <input id="scan-speed" type="range" min="1" max="4" value="2" oninput="updateScanSpeed()" class="w-24 accent-violet-600 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col gap-6">
+            <div class="module-stagger glass-day card-aurora-hover rounded-3xl p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-sm text-slate-900">ESP32 UART Serial Stream</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-700 animate-pulse">115200 BAUD</span>
+              </div>
+              <div id="serial-log" class="flex-1 h-44 overflow-y-auto space-y-1.5 font-mono text-[11px] pr-1"></div>
+            </div>
+
+            <div class="module-stagger glass-day card-aurora-hover rounded-3xl p-5 space-y-3">
+              <h3 class="font-display font-bold text-sm text-slate-900">Detected Access Points</h3>
+              <div id="ap-list-container" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MODULE 2: RF ANOMALY & INTERFERENCE OSCILLOSCOPE
+           =================================================================== -->
+      <section id="tab-anomalies" class="dash-panel hidden view-enter space-y-6">
+        <div class="module-stagger glass-day card-aurora-hover rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping"></span>
+                <h2 class="font-display font-extrabold text-xl text-slate-900">Real-Time RSSI Jitter & Noise Floor Oscilloscope</h2>
+              </div>
+              <p class="text-xs text-slate-500">Live subcarrier signal stability (Cyan) vs. ambient 2.4/5 GHz noise floor bursts (Coral-Rose).</p>
+            </div>
+            <button onclick="simulateNewAnomaly()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-xs shadow-md shadow-rose-500/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Inject Test RF Spike</span>
+            </button>
+          </div>
+          <div class="w-full h-48 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden">
+            <canvas id="oscilloscopeCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <div id="anomaly-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- ===================================================================
+           MODULE 3: WI-FI SECURITY & VULNERABILITY AUDITOR
+           =================================================================== -->
+      <section id="tab-security" class="dash-panel hidden view-enter space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="module-stagger lg:col-span-4 glass-day card-aurora-hover rounded-3xl p-6 flex flex-col items-center justify-between text-center">
+            <div>
+              <span id="sec-grade-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800">GRADE B-</span>
+              <h3 class="font-display font-extrabold text-xl text-slate-900 mt-3">Wireless Security Score</h3>
+              <p id="audit-timestamp" class="text-xs font-mono text-slate-400 mt-1">Verified: Live ESP32 Probe</p>
+            </div>
+
+            <div class="relative w-44 h-44 my-6 flex items-center justify-center animate-float">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#E2E8F0" stroke-width="10" />
+                <circle id="sec-score-ring" cx="60" cy="60" r="50" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="72" class="transition-all duration-1000" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="sec-score-val" class="text-4xl font-display font-extrabold text-slate-900">77</span>
+                <span class="text-[11px] font-mono text-slate-400">/ 100 PTS</span>
+              </div>
+            </div>
+
+            <div class="w-full space-y-2.5">
+              <button onclick="runDeepSecurityAudit()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-display font-bold text-xs active:scale-95 transition-all">
+                Re-Run 802.11 Probe Audit
+              </button>
+              <button onclick="applySecurityHardening()" class="w-full py-2.5 rounded-xl btn-aurora text-white font-display font-bold text-xs shadow-lg shadow-violet-500/20 hover:scale-[1.02] active:scale-95 transition-all">
+                Simulate WPA3 + PMF Hardening
+              </button>
+            </div>
+          </div>
+
+          <div class="module-stagger lg:col-span-8 glass-day card-aurora-hover rounded-3xl p-6 space-y-4">
+            <h3 class="font-display font-extrabold text-lg text-slate-900">Automated Protocol & Vulnerability Checks</h3>
+            <div id="security-checks-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MODULE 4: CHANNEL SPECTRUM & FREQUENCY ANALYZER
+           =================================================================== -->
+      <section id="tab-spectrum" class="dash-panel hidden view-enter space-y-6">
+        <div class="module-stagger glass-day card-aurora-hover rounded-3xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-violet-500 animate-ping"></span>
+                <h2 class="font-display font-extrabold text-xl text-slate-900">RF Channel Congestion & Spectral Analyzer</h2>
+              </div>
+              <p class="text-xs text-slate-500">Live breathing spectral density curves across 2.4 GHz & 5 GHz frequency slots.</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button id="band-24" onclick="setBand('2.4GHz')" class="px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-white text-violet-700 shadow-sm transition-all">2.4 GHz ISM</button>
+              <button id="band-5" onclick="setBand('5GHz')" class="px-4 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-600 transition-all">5 GHz UNII</button>
+            </div>
+          </div>
+
+          <div class="w-full h-64 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden">
+            <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="module-stagger card-aurora-hover p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] font-mono font-bold text-emerald-700 uppercase">Recommended Optimal Channel</div>
+              <div id="rec-channel-title" class="font-display font-extrabold text-lg text-emerald-900 mt-1">Channel 11 (2462 MHz)</div>
+              <p id="rec-channel-desc" class="text-xs text-emerald-800 mt-1">Zero overlapping neighbors. Switch from Channel 6 to boost throughput by +18%.</p>
+            </div>
+            <div class="module-stagger card-aurora-hover p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-[11px] font-mono font-bold text-rose-700 uppercase">Highest Congestion Alert</div>
+              <div id="cong-channel-title" class="font-display font-extrabold text-lg text-rose-900 mt-1">Channel 6 (2437 MHz)</div>
+              <p class="text-xs text-rose-800 mt-1">4 competing BSSIDs detected causing 34% CSMA/CA airtime contention.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MODULE 5: CONNECTED DEVICE & ROGUE CLIENT RADAR
+           =================================================================== -->
+      <section id="tab-radar" class="dash-panel hidden view-enter space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="module-stagger lg:col-span-5 glass-day card-aurora-hover rounded-3xl p-6 flex flex-col items-center justify-center">
+            <h3 class="font-display font-extrabold text-lg text-slate-900 mb-1">Station Proximity Sonar</h3>
+            <p class="text-xs text-slate-500 mb-4">Distance estimated via ESP32 RSSI path-loss</p>
+            <div class="w-64 h-64 sm:w-72 sm:h-72 relative">
+              <canvas id="clientRadarCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <div class="module-stagger lg:col-span-7 glass-day card-aurora-hover rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-extrabold text-lg text-slate-900">Active Wi-Fi Stations & MAC OUI Lookup</h3>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-violet-100 text-violet-700 animate-pulse">6 STATIONS</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 font-mono text-[11px] uppercase text-slate-400">
+                    <th class="py-2.5 px-3">Device</th>
+                    <th class="py-2.5 px-3">MAC / Vendor</th>
+                    <th class="py-2.5 px-3">Signal / Dist</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="client-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MODULE 6: OVERALL WI-FI MASTER REPORT GENERATOR
+           =================================================================== -->
+      <section id="tab-report" class="dash-panel hidden view-enter space-y-6">
+        <div class="module-stagger flex flex-wrap items-center justify-between gap-4 no-print">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-violet-100 text-violet-700">MASTER SYNTHESIS</span>
+              <h2 class="font-display font-extrabold text-2xl text-slate-900 flex items-center gap-2">
+                <span>Overall Wi-Fi Spatial & Security Report</span>
+              </h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Complete 6-pillar executive report dynamically compiled from live ESP32 spatial telemetry, security checks, and spectrum data.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="refreshOverallReport()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-display font-bold active:scale-95 transition-all">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-600"></i>
+              <span>Re-Sync Live Data</span>
+            </button>
+            <button onclick="copyOverallReportText()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-display font-bold shadow-sm active:scale-95 transition-all">
+              <i data-lucide="copy" class="w-4 h-4 text-cyan-600"></i>
+              <span>Copy Summary</span>
+            </button>
+            <button onclick="downloadReportJSON()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-display font-bold shadow-sm active:scale-95 transition-all">
+              <i data-lucide="download" class="w-4 h-4 text-violet-600"></i>
+              <span>Export JSON</span>
+            </button>
+            <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl btn-aurora text-white font-display font-bold text-xs shadow-lg shadow-violet-500/20 hover:scale-105 active:scale-95 transition-all">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Print / Save PDF Report</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Crisp White Printable Overall Report Document -->
+        <div class="module-stagger bg-white print-sheet rounded-3xl p-6 sm:p-10 max-w-5xl mx-auto space-y-7 border border-slate-200 shadow-xl">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-violet-100 text-violet-700 uppercase">OFFICIAL AUDIT</span>
+                <span id="report-generated-time" class="text-xs font-mono text-slate-400">Generated: Live</span>
+              </div>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1.5">Overall Wi-Fi Spatial & Security Report</h2>
+              <p id="report-site-meta" class="text-xs font-mono text-slate-500 mt-1">Hardware: ESP32-S3-WROOM-1 • Active Site: Tech Lab • Samples: 80 Grid Points</p>
+            </div>
+            <div id="report-health-box" class="text-right font-mono bg-emerald-50 px-5 py-3.5 rounded-2xl border border-emerald-200">
+              <div class="text-[10px] font-bold text-emerald-700 uppercase">Overall Wi-Fi Health Score</div>
+              <div id="report-overall-score" class="text-3xl font-extrabold text-emerald-600">84 / 100</div>
+              <div id="report-overall-status" class="text-[11px] font-semibold text-emerald-700">GRADE B+ • OPERATIONAL</div>
+            </div>
+          </div>
+
+          <!-- 4 Top-Line Composite KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-mono font-bold text-slate-400">MEAN ROOM RSSI</div>
+              <div id="report-mean-rssi" class="text-xl font-display font-extrabold text-slate-900 mt-1">-51.2 dBm</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200">
+              <div class="text-[11px] font-mono font-bold text-cyan-700">STRONG COVERAGE</div>
+              <div id="report-coverage-pct" class="text-xl font-display font-extrabold text-cyan-700 mt-1">81.5%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <div class="text-[11px] font-mono font-bold text-amber-700">SECURITY POSTURE</div>
+              <div id="report-sec-score" class="text-xl font-display font-extrabold text-amber-700 mt-1">77 / 100 (B-)</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
+              <div class="text-[11px] font-mono font-bold text-rose-700">ACTIVE ANOMALIES</div>
+              <div id="report-anomaly-count" class="text-xl font-display font-extrabold text-rose-700 mt-1">4 Flagged</div>
+            </div>
+          </div>
+
+          <!-- Visual Signal Distribution Bar -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono font-bold">
+              <span class="text-slate-700 uppercase">Spatial Signal Strength Breakdown (Scanned Floorplan)</span>
+              <span id="report-sample-total" class="text-violet-700">54 Spatial Probes</span>
+            </div>
+            <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-200">
+              <div id="bar-strong" class="bg-emerald-500 h-full transition-all duration-700" style="width: 58%"></div>
+              <div id="bar-moderate" class="bg-amber-400 h-full transition-all duration-700" style="width: 27%"></div>
+              <div id="bar-dead" class="bg-rose-500 h-full transition-all duration-700" style="width: 15%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono font-semibold pt-1">
+              <span id="lbl-strong" class="text-emerald-700">● Strong (-30 to -50 dBm): 58%</span>
+              <span id="lbl-moderate" class="text-amber-700">● Moderate (-51 to -72 dBm): 27%</span>
+              <span id="lbl-dead" class="text-rose-700">● Dead Zone (&lt; -73 dBm): 15%</span>
+            </div>
+          </div>
+
+          <!-- Detailed Engineering Findings Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <h3 class="text-xs font-mono font-bold uppercase text-cyan-700">1. Spatial Coverage & Dead Zone Analysis</h3>
+              <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                <li><strong>Optimal Coverage:</strong> Main Server Lab (-32 to -45 dBm) exhibits strong direct line-of-sight reception.</li>
+                <li><strong>Dead Zone Detected:</strong> Shielded Vault in the SW quadrant drops to -84 dBm due to partition attenuation.</li>
+                <li><strong>Recommendation:</strong> Position Mesh Repeater B 3 meters closer to the central corridor to eliminate dead zones.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <h3 class="text-xs font-mono font-bold uppercase text-rose-700">2. Interference, Security & Client Remediation</h3>
+              <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                <li><strong>Channel Optimization:</strong> Move 2.4 GHz SSID from crowded Channel 6 to clean Channel 11 (+18% airtime gain).</li>
+                <li><strong>Security Hardening:</strong> Disable WPS PIN and enforce 802.11w PMF to protect against deauthentication attacks.</li>
+                <li><strong>Client Inventory:</strong> 6 active stations tracked; rogue MAC <code class="font-mono text-rose-600">DE:AD:BE:EF:42:19</code> flagged for ACL quarantine.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Summary Table of Scanned Access Points & Security -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 font-mono text-[11px] uppercase text-slate-600">
+                  <th class="py-2.5 px-4">SSID</th>
+                  <th class="py-2.5 px-4">BSSID</th>
+                  <th class="py-2.5 px-4">Channel</th>
+                  <th class="py-2.5 px-4">Peak RSSI</th>
+                  <th class="py-2.5 px-4">Security Status</th>
+                </tr>
+              </thead>
+              <tbody id="report-ap-summary-body" class="divide-y divide-slate-100 font-mono"></tbody>
+            </table>
+          </div>
+
+          <div class="pt-1">
+            <label class="block text-xs font-mono font-bold uppercase text-slate-500 mb-2">Project Evaluator / Engineer Notes:</label>
+            <textarea id="report-notes-input" rows="2" class="w-full rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-800 focus:outline-none focus:border-violet-500">Overall ESP32-S3 spatial sweep, spectrum analysis, client radar, and WPA3/PMF security audit completed across all 7 diagnostic modules.</textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MODULE 7: ESP32 HARDWARE NODE & TELEMETRY MONITOR
+           =================================================================== -->
+      <section id="tab-hardware" class="dash-panel hidden view-enter space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="module-stagger glass-day card-aurora-hover rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-700 animate-pulse">NODE #01 ONLINE</span>
+                <span class="text-xs font-mono text-slate-400">ESP-IDF v5.2</span>
+              </div>
+              <h3 class="font-display font-extrabold text-xl text-slate-900 mt-3">ESP32-S3-WROOM-1</h3>
+              <p class="text-xs text-slate-500">Dual-Core Xtensa LX7 @ 240MHz • Wi-Fi CSI & Promiscuous Mode</p>
+
+              <!-- Bright Stylized Chip Card with Animated LED Ring -->
+              <div class="my-6 p-6 rounded-2xl bg-gradient-to-br from-cyan-50 via-violet-50 to-rose-50 border border-violet-200 flex flex-col items-center justify-center">
+                <div class="w-40 h-24 rounded-2xl bg-white border-2 border-violet-400 shadow-lg animate-led-breathe flex flex-col items-center justify-center">
+                  <span class="font-mono font-extrabold text-sm text-violet-700 tracking-wider">ESP32-S3</span>
+                  <span class="text-[10px] font-mono text-slate-500 mt-0.5">RF SNIFFER ACTIVE</span>
+                  <div class="flex gap-1.5 mt-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  </div>
+                </div>
+                <span class="text-[11px] font-mono font-semibold text-slate-600 mt-3">Bridge: ws://192.168.1.142:81</span>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 text-xs font-mono">
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-500">SoC Core Temp</span>
+                <span id="hw-temp" class="text-emerald-600 font-bold">44.8 °C</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-500">Free SRAM / PSRAM</span>
+                <span class="text-cyan-600 font-bold">264 KB / 8 MB</span>
+              </div>
+              <div class="flex justify-between py-2">
+                <span class="text-slate-500">Packet Capture Rate</span>
+                <span id="hw-pps" class="text-violet-600 font-bold">438 pkts/sec</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="module-stagger lg:col-span-2 glass-day card-aurora-hover rounded-3xl p-6 flex flex-col justify-between space-y-6">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-900">ESP32 Transceiver & Sampling Controls</h3>
+              <p class="text-xs text-slate-500">Tune channel dwell time, active probe TX power, and CSI subcarrier extraction.</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-6">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex justify-between text-xs font-mono font-bold">
+                    <span class="text-slate-700">Channel Hop Dwell</span>
+                    <span id="val-dwell" class="text-violet-600">120 ms</span>
+                  </div>
+                  <input type="range" min="50" max="500" value="120" oninput="document.getElementById('val-dwell').textContent = this.value + ' ms'" class="w-full accent-violet-600 cursor-pointer" />
+                  <p class="text-[11px] text-slate-500">Controls sweep speed across channels 1–14.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex justify-between text-xs font-mono font-bold">
+                    <span class="text-slate-700">ESP32 TX Probe Power</span>
+                    <span id="val-tx" class="text-emerald-600">19.5 dBm</span>
+                  </div>
+                  <input type="range" min="8" max="20" step="0.5" value="19.5" oninput="document.getElementById('val-tx').textContent = this.value + ' dBm'" class="w-full accent-emerald-600 cursor-pointer" />
+                  <p class="text-[11px] text-slate-500">Active probe request transmit gain (max 20 dBm).</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-display font-bold text-slate-900">Promiscuous Sniffer</div>
+                    <div class="text-xs text-slate-500">Capture 802.11 management frames</div>
+                  </div>
+                  <input type="checkbox" checked onchange="showToast('Promiscuous mode updated on ESP32.', 'info')" class="w-5 h-5 accent-violet-600 rounded cursor-pointer" />
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-display font-bold text-slate-900">CSI Wall Sensing</div>
+                    <div class="text-xs text-slate-500">Multi-path attenuation telemetry</div>
+                  </div>
+                  <input type="checkbox" checked onchange="showToast('CSI subcarrier stream toggled.', 'info')" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
+              <button onclick="showToast('ESP32-S3 soft reboot queued...', 'amber')" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-display font-bold transition-all">
+                Soft Reboot Node
+              </button>
+              <button onclick="showToast('Configuration flashed to ESP32 NVS!', 'success')" class="px-5 py-2.5 rounded-xl btn-aurora text-white font-display font-bold text-xs shadow-lg shadow-violet-500/20 transition-all">
+                Push Config to ESP32
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT ENGINE: NAVIGATION, HERO PREVIEW & 7-MODULE SIMULATIONS
+       ========================================================================= -->
+  <script>
+    lucide.createIcons();
+
+    // -------------------------------------------------------------------------
+    // 1. GLOBAL APPLICATION STATE & MOCK TELEMETRY DATASETS
+    // -------------------------------------------------------------------------
+    const state = {
+      view: 'home',
+      activeTab: 'heatmap',
+      floorplan: 'office',
+      isScanning: true,
+      scanSpeed: 2,
+      band: '2.4GHz',
+      securityScore: 77,
+      heroPulse: 0,
+      wavePulse: 0,
+      radarAngle: 0,
+      heatmapSamples: [],
+      rover: { x: 0, y: 0, targetIdx: 0, angle: 0, initialized: false },
+      oscData: Array.from({ length: 70 }, () => -42 + (Math.random() - 0.5) * 5),
+      oscNoise: Array.from({ length: 70 }, () => -79 + (Math.random() - 0.5) * 4)
+    };
+
+    const homeFeatureCards = [
+      {
+        tab: 'heatmap',
+        icon: 'map-pin',
+        title: '1. Spatial Wi-Fi Heatmap',
+        desc: 'Autonomous ESP32 floorplan patrol rendering live RSSI color gradients, dead zones, and click-to-probe sampling.',
+        brief: 'Uses an ESP32-S3 microcontroller patrolling your floorplan to continuously measure Received Signal Strength Indicator (RSSI) values across coordinates. Signal strength is interpolated into a real-time thermal overlay so you can immediately spot dead zones and wall attenuation.',
+        highlights: [
+          'Live autonomous ESP32 rover sweep across 3 floorplan presets (Tech Lab, Smart Home, Server Hall)',
+          'Interactive click-to-sample RSSI probing and animated 802.11 wave propagation rings',
+          'Real-time 115200-baud UART serial telemetry stream and Access Point RSSI tracker'
+        ],
+        bg: 'bg-cyan-100 text-cyan-600',
+        border: 'hover:border-cyan-300'
+      },
+      {
+        tab: 'anomalies',
+        icon: 'activity',
+        title: '2. RF Anomaly Oscilloscope',
+        desc: 'Real-time jitter & noise floor waveform monitor flagging Evil-Twin beacons, multipath drops, and deauth floods.',
+        brief: 'Monitors subcarrier signal stability against ambient 2.4 GHz and 5 GHz noise floor spikes in real time. Whenever sudden multipath attenuation, non-Wi-Fi interference, or malicious deauthentication floods occur, the anomaly engine isolates the event and prescribes a fix.',
+        highlights: [
+          'Dual-trace live oscilloscope plotting RSSI stability (Cyan) vs. RF noise floor bursts (Rose)',
+          'Severity-coded alert cards with root-cause diagnostics and actionable remediation steps',
+          'Interactive "Inject Test RF Spike" simulator to test real-time threat alerting'
+        ],
+        bg: 'bg-rose-100 text-rose-600',
+        border: 'hover:border-rose-300'
+      },
+      {
+        tab: 'security',
+        icon: 'shield-check',
+        title: '3. Wi-Fi Security Check',
+        desc: 'Automated 802.11 audit verifying WPA3-SAE, WPS PIN exposure, 802.11w PMF protection, and one-click hardening.',
+        brief: 'Inspects wireless beacon frames and management headers captured by the ESP32 sniffer to grade your network posture out of 100. Identifies weak encryption, exposed WPS PIN registrars, missing Protected Management Frames (PMF), and spoofed Evil-Twin access points.',
+        highlights: [
+          'Animated SVG security grade ring with automated 5-point 802.11 protocol inspection',
+          'Detects Evil-Twin SSID spoofing and deauth vulnerability vectors',
+          'One-click "Simulate WPA3 + PMF Hardening" preview showing post-fix security score'
+        ],
+        bg: 'bg-emerald-100 text-emerald-600',
+        border: 'hover:border-emerald-300'
+      },
+      {
+        tab: 'spectrum',
+        icon: 'bar-chart-3',
+        title: '4. Channel Spectrum Analyzer',
+        desc: 'Visualizes 2.4 GHz & 5 GHz spectral bell-curves to eliminate co-channel congestion and recommend clean channels.',
+        brief: 'Renders live spectral density curves across 2.4 GHz ISM and 5 GHz UNII bands to reveal overlapping neighbor routers causing CSMA/CA airtime contention, automatically recommending the cleanest non-overlapping frequency channel.',
+        highlights: [
+          'Instant toggle between 2.4 GHz ISM (Channels 1–11) and 5 GHz UNII spectrum bands',
+          'Visualizes competing BSSID overlap and airtime congestion hotspots',
+          'Automated optimal channel recommendation engine (+18% estimated throughput gain)'
+        ],
+        bg: 'bg-violet-100 text-violet-600',
+        border: 'hover:border-violet-300'
+      },
+      {
+        tab: 'radar',
+        icon: 'crosshair',
+        title: '5. Rogue Client Sonar Radar',
+        desc: 'Rotating proximity radar with MAC OUI vendor lookup and instant quarantine controls for unauthorized devices.',
+        brief: 'Estimates physical distance to active wireless stations using ESP32 RSSI path-loss calculations and plots them on a rotating sonar radar. Cross-references MAC OUI prefixes to flag unregistered or rogue devices for immediate quarantine.',
+        highlights: [
+          'Live sweeping sonar radar plotting trusted workstations, IoT nodes, and rogue intruders',
+          'Automated MAC OUI hardware vendor identification and distance estimation',
+          'One-click MAC quarantine and release controls directly from the station table'
+        ],
+        bg: 'bg-amber-100 text-amber-600',
+        border: 'hover:border-amber-300'
+      },
+      {
+        tab: 'report',
+        icon: 'file-text',
+        title: '6. Overall Wi-Fi Master Report',
+        desc: 'One-click executive audit compiling spatial coverage, security grade, and engineering fixes with PDF & JSON export.',
+        brief: 'Aggregates live spatial coverage percentages, mean room RSSI, active RF anomalies, and wireless security audit results into a clean, printable engineering report ready for project evaluation or PDF/JSON export.',
+        highlights: [
+          'Dynamically computed composite Overall Wi-Fi Health Score and Grade',
+          'Visual strong / moderate / dead-zone coverage distribution breakdown bar',
+          'One-click summary copy, raw JSON telemetry export, and print-ready PDF layout'
+        ],
+        bg: 'bg-indigo-100 text-indigo-600',
+        border: 'hover:border-indigo-300'
+      },
+      {
+        tab: 'hardware',
+        icon: 'cpu',
+        title: '7. ESP32-S3 Node Telemetry',
+        desc: 'Live microcontroller core temperature, SRAM usage, packet capture rate, and TX probe power sliders.',
+        brief: 'Provides direct telemetry and transceiver configuration for the ESP32-S3-WROOM-1 hardware sensor node, letting you monitor SoC temperature, packet capture throughput, channel hop dwell time, and TX probe gain.',
+        highlights: [
+          'Live ESP32-S3 core temperature, free SRAM/PSRAM, and packets/sec telemetry',
+          'Interactive sliders for Channel Hop Dwell (50–500 ms) and TX Probe Power (8–20 dBm)',
+          'Toggles for 802.11 Promiscuous Sniffer and CSI Wall Sensing subcarriers'
+        ],
+        bg: 'bg-sky-100 text-sky-600',
+        border: 'hover:border-sky-300'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. FLOORPLANS, MOCK DATASETS & NAVIGATION / ANIMATION HELPERS
+    // -------------------------------------------------------------------------
+    const floorplans = {
+      office: {
+        name: 'Tech Lab & Research Wing',
+        routers: [
+          { x: 0.28, y: 0.26, power: -32, label: 'AP-01 Core (5GHz)' },
+          { x: 0.74, y: 0.64, power: -36, label: 'Mesh Node B' }
+        ],
+        walls: [
+          { x1: 0.08, y1: 0.1, x2: 0.92, y2: 0.1 },
+          { x1: 0.92, y1: 0.1, x2: 0.92, y2: 0.9 },
+          { x1: 0.92, y1: 0.9, x2: 0.08, y2: 0.9 },
+          { x1: 0.08, y1: 0.9, x2: 0.08, y2: 0.1 },
+          { x1: 0.48, y1: 0.1, x2: 0.48, y2: 0.52 },
+          { x1: 0.08, y1: 0.62, x2: 0.36, y2: 0.62 },
+          { x1: 0.36, y1: 0.62, x2: 0.36, y2: 0.9 }
+        ],
+        rooms: [
+          { name: 'MAIN SERVER LAB', x: 0.28, y: 0.42 },
+          { name: 'OPEN WORKSPACE', x: 0.72, y: 0.36 },
+          { name: 'SHIELDED VAULT (DEAD ZONE)', x: 0.22, y: 0.78 }
+        ],
+        waypoints: [
+          { x: 0.25, y: 0.25 }, { x: 0.65, y: 0.25 }, { x: 0.78, y: 0.65 },
+          { x: 0.48, y: 0.75 }, { x: 0.22, y: 0.76 }, { x: 0.35, y: 0.45 }
+        ]
+      },
+      home: {
+        name: 'Smart Duplex Residence',
+        routers: [
+          { x: 0.50, y: 0.32, power: -34, label: 'Living Room AX3000' }
+        ],
+        walls: [
+          { x1: 0.1, y1: 0.12, x2: 0.9, y2: 0.12 },
+          { x1: 0.9, y1: 0.12, x2: 0.9, y2: 0.88 },
+          { x1: 0.9, y1: 0.88, x2: 0.1, y2: 0.88 },
+          { x1: 0.1, y1: 0.88, x2: 0.1, y2: 0.12 },
+          { x1: 0.52, y1: 0.48, x2: 0.9, y2: 0.48 },
+          { x1: 0.42, y1: 0.48, x2: 0.42, y2: 0.88 }
+        ],
+        rooms: [
+          { name: 'LIVING & MEDIA LOUNGE', x: 0.5, y: 0.24 },
+          { name: 'MASTER SUITE', x: 0.26, y: 0.68 },
+          { name: 'STUDIO & KITCHEN', x: 0.71, y: 0.68 }
+        ],
+        waypoints: [
+          { x: 0.25, y: 0.28 }, { x: 0.75, y: 0.28 }, { x: 0.75, y: 0.72 }, { x: 0.25, y: 0.72 }
+        ]
+      },
+      warehouse: {
+        name: 'High-Density Server Hall',
+        routers: [
+          { x: 0.22, y: 0.5, power: -31, label: 'Rack A Gateway' },
+          { x: 0.78, y: 0.5, power: -33, label: 'Rack D Gateway' }
+        ],
+        walls: [
+          { x1: 0.06, y1: 0.12, x2: 0.94, y2: 0.12 },
+          { x1: 0.94, y1: 0.12, x2: 0.94, y2: 0.88 },
+          { x1: 0.94, y1: 0.88, x2: 0.06, y2: 0.88 },
+          { x1: 0.06, y1: 0.88, x2: 0.06, y2: 0.12 },
+          { x1: 0.38, y1: 0.25, x2: 0.38, y2: 0.75 },
+          { x1: 0.62, y1: 0.25, x2: 0.62, y2: 0.75 }
+        ],
+        rooms: [
+          { name: 'AISLE ALPHA', x: 0.22, y: 0.22 },
+          { name: 'COLD CONTAINMENT', x: 0.50, y: 0.50 },
+          { name: 'AISLE DELTA', x: 0.78, y: 0.22 }
+        ],
+        waypoints: [
+          { x: 0.20, y: 0.24 }, { x: 0.50, y: 0.24 }, { x: 0.80, y: 0.24 },
+          { x: 0.80, y: 0.76 }, { x: 0.50, y: 0.76 }, { x: 0.20, y: 0.76 }
+        ]
+      }
+    };
+
+    const accessPoints = [
+      { ssid: 'AetherLab_5G_Core', bssid: 'C4:4F:33:8A:19:01', ch: 149, rssi: -36, sec: 'WPA3-SAE' },
+      { ssid: 'AetherLab_24G_IoT', bssid: 'C4:4F:33:8A:19:02', ch: 6, rssi: -42, sec: 'WPA2-AES' },
+      { ssid: 'Mesh_Extender_East', bssid: '88:12:4E:B1:04:9C', ch: 11, rssi: -48, sec: 'WPA3-SAE' },
+      { ssid: 'AetherLab_5G_Core (Clone)', bssid: 'DE:AD:BE:EF:42:19', ch: 6, rssi: -54, sec: 'OPEN // ROGUE' },
+      { ssid: 'Neighbor_Office_Net', bssid: '30:B5:C2:99:11:0A', ch: 6, rssi: -69, sec: 'WPA2-PSK' }
+    ];
+
+    const anomalies = [
+      {
+        id: 'ANM-101',
+        title: 'Evil-Twin SSID Spoofing Beacon',
+        severity: 'CRITICAL',
+        badgeBg: 'bg-rose-100 text-rose-700',
+        border: 'border-l-rose-500',
+        zone: 'Open Workspace (Ch 6)',
+        time: '2 mins ago',
+        desc: 'Unencrypted BSSID DE:AD:BE:EF:42:19 is broadcasting identical SSID "AetherLab_5G_Core" to harvest credentials.',
+        fix: 'Enable WIPS rogue containment & enforce 802.11w PMF.'
+      },
+      {
+        id: 'ANM-102',
+        title: 'Severe Co-Channel Airtime Contention',
+        severity: 'WARNING',
+        badgeBg: 'bg-amber-100 text-amber-800',
+        border: 'border-l-amber-500',
+        zone: 'Channel 6 (2437 MHz)',
+        time: '6 mins ago',
+        desc: '4 overlapping BSSIDs detected on Channel 6 causing 34% packet retry rate and latency spikes.',
+        fix: 'Migrate primary 2.4 GHz radio to non-overlapping Channel 11.'
+      },
+      {
+        id: 'ANM-103',
+        title: 'Reinforced Wall Multipath Dead Zone',
+        severity: 'WARNING',
+        badgeBg: 'bg-amber-100 text-amber-800',
+        border: 'border-l-amber-500',
+        zone: 'Shielded Vault (SW Quadrant)',
+        time: '11 mins ago',
+        desc: 'RSSI drops sharply from -49 dBm to -84 dBm across concrete partition with -18 dB SNR loss.',
+        fix: 'Relocate Mesh Node B 3 meters closer to the central hallway.'
+      },
+      {
+        id: 'ANM-104',
+        title: '2.4 GHz Non-Wi-Fi Microwave Burst',
+        severity: 'INFO',
+        badgeBg: 'bg-cyan-100 text-cyan-800',
+        border: 'border-l-cyan-500',
+        zone: 'Break Lounge Sector',
+        time: '19 mins ago',
+        desc: 'Periodic broadband noise floor elevation (+19 dB) observed across Channels 8–11.',
+        fix: 'Steer latency-sensitive clients to 5 GHz UNII-3 band.'
+      }
+    ];
+
+    let securityChecks = [
+      { name: 'WPA3-SAE Transition & Cipher Suite', status: 'PASS', risk: 'Low', detail: 'CCMP-128 AES active on primary 5 GHz SSID.' },
+      { name: '802.11w Protected Management Frames (PMF)', status: 'WARN', risk: 'Medium', detail: 'PMF set to Optional; vulnerable to spoofed Deauth frames.' },
+      { name: 'WPS PIN External Registrar Status', status: 'FAIL', risk: 'High', detail: 'WPS PIN 1.0 enabled on 2.4 GHz gateway (Pixie-Dust exposure).' },
+      { name: 'Evil-Twin / Rogue BSSID Beacon Guard', status: 'FAIL', risk: 'Critical', detail: 'Spoofed SSID detected from MAC DE:AD:BE:EF:42:19.' },
+      { name: 'DNS Hijack & ARP Spoofing Isolation', status: 'PASS', risk: 'Low', detail: 'Client isolation & DHCP snooping verified clean.' }
+    ];
+
+    const connectedClients = [
+      { name: 'Workstation-Alpha', mac: 'A4:83:E7:21:9B:04', vendor: 'Apple Inc.', rssi: -38, dist: '2.4m', status: 'Trusted', angle: 0.7, radius: 0.28 },
+      { name: 'ESP32-Cam-Node02', mac: '24:6F:28:9A:11:CC', vendor: 'Espressif Systems', rssi: -45, dist: '4.1m', status: 'IoT', angle: 2.1, radius: 0.44 },
+      { name: 'Rogue_Sniffer_Box', mac: 'DE:AD:BE:EF:42:19', vendor: 'Unknown / Spoofed', rssi: -52, dist: '6.3m', status: 'Rogue', angle: 3.8, radius: 0.62 },
+      { name: 'Lab-ThinkPad-X1', mac: '54:E1:AD:77:30:8F', vendor: 'Intel Corporate', rssi: -41, dist: '3.2m', status: 'Trusted', angle: 5.1, radius: 0.36 },
+      { name: 'Smart-Thermostat', mac: '18:B4:30:4C:82:10', vendor: 'Google Nest', rssi: -61, dist: '9.5m', status: 'IoT', angle: 1.4, radius: 0.76 },
+      { name: 'Pixel-9-Pro-Field', mac: '8C:F5:A3:19:66:D2', vendor: 'Google LLC', rssi: -47, dist: '4.8m', status: 'Trusted', angle: 4.4, radius: 0.50 }
+    ];
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        danger: 'bg-rose-600 text-white border-rose-400',
+        amber: 'bg-amber-500 text-white border-amber-300',
+        info: 'bg-slate-900 text-white border-violet-400'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-display font-bold flex items-center gap-2.5 view-enter ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>●</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    function animateNumberValue(el, start, end, suffix = '', duration = 800) {
+      if (!el) return;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const val = Math.round(start + (end - start) * eased);
+        el.textContent = `${val}${suffix}`;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function navigateTo(view, tab = 'heatmap') {
+      state.view = view;
+      const homeView = document.getElementById('view-home');
+      const dashView = document.getElementById('view-dashboard');
+      const navHome = document.getElementById('top-nav-home');
+      const navDash = document.getElementById('top-nav-dashboard');
+
+      if (view === 'home') {
+        homeView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        navHome.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-violet-700 shadow-sm';
+        navDash.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        homeView.classList.add('hidden');
+        dashView.classList.remove('hidden');
+        navDash.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-violet-700 shadow-sm';
+        navHome.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        switchTab(tab);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(resizeAllCanvases, 40);
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-md shadow-violet-500/20'
+          : 'dash-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+      });
+
+      document.querySelectorAll('.dash-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+        targetPanel.querySelectorAll('.module-stagger').forEach((card, i) => {
+          card.classList.remove('stagger-in');
+          card.style.animationDelay = `${i * 75}ms`;
+          void card.offsetWidth;
+          card.classList.add('stagger-in');
+        });
+      }
+
+      if (tabName === 'report') refreshOverallReport();
+      setTimeout(resizeAllCanvases, 30);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. RENDER HOME FEATURE CARDS, SCROLL REVEAL & HERO PREVIEW CANVAS
+    // -------------------------------------------------------------------------
+    let selectedBriefTab = 'heatmap';
+
+    function openFeatureBriefModal(index) {
+      const f = homeFeatureCards[index];
+      if (!f) return;
+      selectedBriefTab = f.tab;
+
+      const modal = document.getElementById('feature-brief-modal');
+      const card = document.getElementById('feature-brief-card');
+      const iconBox = document.getElementById('brief-icon-box');
+      const iconEl = document.getElementById('brief-icon');
+      const badgeEl = document.getElementById('brief-badge');
+      const titleEl = document.getElementById('brief-title');
+      const summaryEl = document.getElementById('brief-summary');
+      const highlightsEl = document.getElementById('brief-highlights');
+
+      iconBox.className = `w-14 h-14 rounded-2xl ${f.bg} flex items-center justify-center shrink-0 shadow-sm`;
+      iconEl.setAttribute('data-lucide', f.icon);
+      badgeEl.textContent = `MODULE 0${index + 1} • BRIEF OVERVIEW`;
+      titleEl.textContent = f.title;
+      summaryEl.textContent = f.brief;
+      highlightsEl.innerHTML = f.highlights.map(item => `
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-500 font-bold mt-0.5">✓</span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+
+      lucide.createIcons();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      card.classList.remove('view-enter');
+      void card.offsetWidth;
+      card.classList.add('view-enter');
+    }
+
+    function closeFeatureBriefModal() {
+      const modal = document.getElementById('feature-brief-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function launchBriefedModule() {
+      closeFeatureBriefModal();
+      navigateTo('dashboard', selectedBriefTab);
+    }
+
+    function renderHomeFeatures() {
+      const grid = document.getElementById('home-features-grid');
+      if (!grid) return;
+      grid.innerHTML = homeFeatureCards.map((f, index) => `
+        <div onclick="openFeatureBriefModal(${index})" style="transition-delay: ${index * 75}ms;" class="reveal-up glass-day card-aurora-hover rounded-3xl p-6 cursor-pointer group border border-slate-200/90 ${f.border} flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl ${f.bg} flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform">
+              <i data-lucide="${f.icon}" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 group-hover:text-violet-700 transition-colors">${f.title}</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">${f.desc}</p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-display font-bold text-violet-600">
+            <span>Inspect Brief & Open</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1.5 transition-transform"></i>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Choreographed Entrance & Count-Up Observer for Home Page
+    function initHomeAnimations() {
+      const revealEls = document.querySelectorAll('.reveal-up, .reveal-pop');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            // Trigger any count-up numbers inside this element
+            entry.target.querySelectorAll('.count-up').forEach(runCountUp);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      revealEls.forEach(el => observer.observe(el));
+
+      // Fallback trigger for above-the-fold hero elements immediately on load
+      setTimeout(() => {
+        document.querySelectorAll('#view-home section:first-child .reveal-up, #view-home section:first-child .reveal-pop').forEach(el => {
+          el.classList.add('is-visible');
+          el.querySelectorAll('.count-up').forEach(runCountUp);
+        });
+      }, 60);
+    }
+
+    function runCountUp(el) {
+      if (el.dataset.counted) return;
+      el.dataset.counted = 'true';
+      const target = parseFloat(el.dataset.target || '0');
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1200;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4); // Ease-out quart
+        const current = (target * eased).toFixed(decimals);
+        el.textContent = `${current}${suffix}`;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Overall Wi-Fi Report Generation Workflow (Accessible from Home & Navbar)
+    function triggerOverallReportGeneration() {
+      const modal = document.getElementById('report-synthesis-modal');
+      const stepText = document.getElementById('synthesis-step-text');
+      const bar = document.getElementById('synthesis-progress-bar');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // Reset bar animation
+      bar.classList.remove('animate-synthesis-bar');
+      void bar.offsetWidth;
+      bar.classList.add('animate-synthesis-bar');
+
+      stepText.textContent = 'Aggregating ESP32 spatial RSSI & dead-zone coordinates...';
+      setTimeout(() => {
+        stepText.textContent = 'Auditing WPA3-SAE encryption, PMF & rogue MAC radar...';
+      }, 450);
+      setTimeout(() => {
+        stepText.textContent = 'Compiling Overall Wi-Fi Health Score & PDF layout...';
+      }, 900);
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        refreshOverallReport();
+        navigateTo('dashboard', 'report');
+        showToast('Overall Wi-Fi Master Report compiled successfully!', 'success');
+      }, 1380);
+    }
+
+    function refreshOverallReport() {
+      const samples = state.heatmapSamples;
+      const total = samples.length || 1;
+      let strongCount = 0;
+      let modCount = 0;
+      let deadCount = 0;
+      let sumRssi = 0;
+
+      samples.forEach(s => {
+        sumRssi += s.rssi;
+        if (s.rssi >= -50) strongCount++;
+        else if (s.rssi >= -72) modCount++;
+        else deadCount++;
+      });
+
+      const meanRssi = (sumRssi / total).toFixed(1);
+      const strongPct = Math.round((strongCount / total) * 100);
+      const modPct = Math.round((modCount / total) * 100);
+      const deadPct = Math.max(0, 100 - strongPct - modPct);
+      const coveragePct = Math.min(99, strongPct + Math.round(modPct * 0.85));
+
+      // Composite Overall Wi-Fi Score combining coverage, security & low anomalies
+      const compositeScore = Math.min(99, Math.round((coveragePct * 0.45) + (state.securityScore * 0.45) + 10));
+      const grade = compositeScore >= 90 ? 'GRADE A+' : compositeScore >= 82 ? 'GRADE B+' : 'GRADE B';
+
+      document.getElementById('report-generated-time').textContent = 'Generated: ' + new Date().toLocaleTimeString();
+      document.getElementById('report-site-meta').textContent =
+        `Hardware: ESP32-S3-WROOM-1 • Active Site: ${floorplans[state.floorplan].name} • Samples: ${samples.length} Grid Points`;
+      animateNumberValue(document.getElementById('report-overall-score'), 40, compositeScore, ' / 100', 950);
+      document.getElementById('report-overall-status').textContent = `${grade} • ${anomalies.length} ALERTS LOGGED`;
+      document.getElementById('report-mean-rssi').textContent = `${meanRssi} dBm`;
+      document.getElementById('report-coverage-pct').textContent = `${coveragePct}.0%`;
+      document.getElementById('report-sec-score').textContent = `${state.securityScore} / 100 (${state.securityScore >= 90 ? 'A+' : 'B-'})`;
+      document.getElementById('report-anomaly-count').textContent = `${anomalies.length} Flagged`;
+
+      document.getElementById('report-sample-total').textContent = `${samples.length} Spatial Probes`;
+      document.getElementById('bar-strong').style.width = `${strongPct}%`;
+      document.getElementById('bar-moderate').style.width = `${modPct}%`;
+      document.getElementById('bar-dead').style.width = `${deadPct}%`;
+      document.getElementById('lbl-strong').textContent = `● Strong (-30 to -50 dBm): ${strongPct}%`;
+      document.getElementById('lbl-moderate').textContent = `● Moderate (-51 to -72 dBm): ${modPct}%`;
+      document.getElementById('lbl-dead').textContent = `● Dead Zone (< -73 dBm): ${deadPct}%`;
+
+      const apBody = document.getElementById('report-ap-summary-body');
+      if (apBody) {
+        apBody.innerHTML = accessPoints.map(ap => {
+          const isRogue = ap.sec.includes('ROGUE');
+          return `
+            <tr class="${isRogue ? 'bg-rose-50/70' : 'bg-white'}">
+              <td class="py-2.5 px-4 font-bold ${isRogue ? 'text-rose-700' : 'text-slate-900'}">${ap.ssid}</td>
+              <td class="py-2.5 px-4 text-slate-600">${ap.bssid}</td>
+              <td class="py-2.5 px-4 text-slate-700">CH ${ap.ch}</td>
+              <td class="py-2.5 px-4 font-bold ${ap.rssi >= -50 ? 'text-emerald-600' : 'text-amber-600'}">${ap.rssi} dBm</td>
+              <td class="py-2.5 px-4">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isRogue ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${ap.sec}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function copyOverallReportText() {
+      const summary = [
+        '=== AETHERPULSE OVERALL WI-FI AUDIT REPORT ===',
+        document.getElementById('report-site-meta').textContent,
+        `Overall Wi-Fi Health: ${document.getElementById('report-overall-score').textContent} (${document.getElementById('report-overall-status').textContent})`,
+        `Mean Room RSSI: ${document.getElementById('report-mean-rssi').textContent} | Coverage: ${document.getElementById('report-coverage-pct').textContent}`,
+        `Security Posture: ${document.getElementById('report-sec-score').textContent} | Active Anomalies: ${document.getElementById('report-anomaly-count').textContent}`,
+        `Notes: ${document.getElementById('report-notes-input').value}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Overall Wi-Fi Report summary copied to clipboard!', 'success');
+    }
+
+    const heroCanvas = document.getElementById('heroPreviewCanvas');
+    const heroCtx = heroCanvas.getContext('2d');
+
+    function renderHeroPreview() {
+      const w = heroCanvas.width;
+      const h = heroCanvas.height;
+      if (!w || !h) return;
+
+      heroCtx.clearRect(0, 0, w, h);
+
+      // Subtle architectural room outline
+      heroCtx.strokeStyle = 'rgba(99, 102, 241, 0.25)';
+      heroCtx.lineWidth = 2;
+      heroCtx.strokeRect(w * 0.1, h * 0.12, w * 0.8, h * 0.76);
+      heroCtx.beginPath();
+      heroCtx.moveTo(w * 0.48, h * 0.12);
+      heroCtx.lineTo(w * 0.48, h * 0.55);
+      heroCtx.moveTo(w * 0.1, h * 0.62);
+      heroCtx.lineTo(w * 0.36, h * 0.62);
+      heroCtx.stroke();
+
+      // Colorful heatmap glow blobs
+      const blobs = [
+        { x: 0.28, y: 0.32, r: 95, c1: 'rgba(16, 185, 129, 0.42)', c2: 'rgba(16, 185, 129, 0)' },
+        { x: 0.68, y: 0.58, r: 105, c1: 'rgba(6, 182, 212, 0.38)', c2: 'rgba(6, 182, 212, 0)' },
+        { x: 0.52, y: 0.35, r: 80, c1: 'rgba(245, 158, 11, 0.34)', c2: 'rgba(245, 158, 11, 0)' },
+        { x: 0.22, y: 0.76, r: 70, c1: 'rgba(244, 63, 94, 0.42)', c2: 'rgba(244, 63, 94, 0)' },
+      ];
+      blobs.forEach(b => {
+        const g = heroCtx.createRadialGradient(b.x * w, b.y * h, 5, b.x * w, b.y * h, b.r);
+        g.addColorStop(0, b.c1);
+        g.addColorStop(1, b.c2);
+        heroCtx.fillStyle = g;
+        heroCtx.beginPath();
+        heroCtx.arc(b.x * w, b.y * h, b.r, 0, Math.PI * 2);
+        heroCtx.fill();
+      });
+
+      // Expanding rainbow propagation rings & orbiting ESP32 scanner drone
+      state.heroPulse = (state.heroPulse + 0.008) % 1;
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+      const ringColors = ['rgba(6, 182, 212,', 'rgba(139, 92, 246,', 'rgba(244, 63, 94,'];
+
+      for (let i = 0; i < 3; i++) {
+        const p = (state.heroPulse + i * 0.33) % 1;
+        const rad = p * Math.min(w, h) * 0.44;
+        heroCtx.strokeStyle = `${ringColors[i]} ${(1 - p) * 0.65})`;
+        heroCtx.lineWidth = 2.5;
+        heroCtx.beginPath();
+        heroCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+        heroCtx.stroke();
+      }
+
+      // Orbiting ESP32 Scanner Drone on Hero Canvas
+      const orbitAngle = Date.now() * 0.0014;
+      const droneX = cx + Math.cos(orbitAngle) * (w * 0.24);
+      const droneY = cy + Math.sin(orbitAngle) * (h * 0.22);
+
+      heroCtx.strokeStyle = 'rgba(124, 58, 237, 0.25)';
+      heroCtx.setLineDash([4, 4]);
+      heroCtx.beginPath();
+      heroCtx.ellipse(cx, cy, w * 0.24, h * 0.22, 0, 0, Math.PI * 2);
+      heroCtx.stroke();
+      heroCtx.setLineDash([]);
+
+      heroCtx.fillStyle = '#06B6D4';
+      heroCtx.beginPath();
+      heroCtx.arc(droneX, droneY, 7, 0, Math.PI * 2);
+      heroCtx.fill();
+      heroCtx.strokeStyle = '#FFFFFF';
+      heroCtx.lineWidth = 2;
+      heroCtx.stroke();
+
+      // Central ESP32-S3 Chip Badge
+      heroCtx.fillStyle = '#FFFFFF';
+      heroCtx.shadowColor = 'rgba(99, 102, 241, 0.35)';
+      heroCtx.shadowBlur = 16;
+      heroCtx.beginPath();
+      heroCtx.roundRect(cx - 44, cy - 22, 88, 44, 12);
+      heroCtx.fill();
+      heroCtx.shadowBlur = 0;
+
+      heroCtx.strokeStyle = '#7C3AED';
+      heroCtx.lineWidth = 2;
+      heroCtx.stroke();
+
+      heroCtx.fillStyle = '#4C1D95';
+      heroCtx.font = '700 11px "JetBrains Mono", monospace';
+      heroCtx.textAlign = 'center';
+      heroCtx.fillText('ESP32-S3', cx, cy + 4);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. SPATIAL HEATMAP CANVAS (DASHBOARD MODULE 1 - BRIGHT DAYLIGHT THEME)
+    // -------------------------------------------------------------------------
+    const heatmapCanvas = document.getElementById('heatmapCanvas');
+    const hCtx = heatmapCanvas.getContext('2d');
+
+    function calculateRSSIAt(normX, normY) {
+      const fp = floorplans[state.floorplan];
+      let bestRSSI = -95;
+      fp.routers.forEach(router => {
+        const dx = normX - router.x;
+        const dy = normY - router.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        let rssi = router.power - (dist * 62);
+        if (state.floorplan === 'office' && normX < 0.36 && normY > 0.62) {
+          rssi -= 24;
+        }
+        if (rssi > bestRSSI) bestRSSI = rssi;
+      });
+      return Math.max(-95, Math.min(-28, Math.round(bestRSSI)));
+    }
+
+    function seedInitialHeatmap() {
+      state.heatmapSamples = [];
+      for (let gx = 0.1; gx <= 0.9; gx += 0.08) {
+        for (let gy = 0.14; gy <= 0.86; gy += 0.09) {
+          state.heatmapSamples.push({
+            x: gx + (Math.random() - 0.5) * 0.02,
+            y: gy + (Math.random() - 0.5) * 0.02,
+            rssi: calculateRSSIAt(gx, gy)
+          });
+        }
+      }
+    }
+
+    function resetHeatmapPoints() {
+      state.heatmapSamples = [];
+      showToast('Heatmap cleared. ESP32 rover re-mapping room...', 'info');
+    }
+
+    function setFloorplan(preset) {
+      state.floorplan = preset;
+      document.querySelectorAll('.fp-btn').forEach(btn => {
+        btn.className = 'fp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      const activeBtn = document.getElementById(`fp-${preset}`);
+      if (activeBtn) {
+        activeBtn.className = 'fp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm';
+      }
+      state.rover.targetIdx = 0;
+      seedInitialHeatmap();
+      showToast(`Switched room layout to: ${floorplans[preset].name}`, 'success');
+    }
+
+    function toggleScanSimulation() {
+      state.isScanning = !state.isScanning;
+      document.getElementById('text-toggle-scan').textContent = state.isScanning ? 'Pause Scan' : 'Resume Scan';
+      document.getElementById('header-esp-status').textContent = state.isScanning ? 'ESP32-S3 READY' : 'SCAN PAUSED';
+      showToast(state.isScanning ? 'ESP32 spatial scan resumed.' : 'ESP32 scan paused.', state.isScanning ? 'success' : 'amber');
+    }
+
+    function updateScanSpeed() {
+      state.scanSpeed = parseInt(document.getElementById('scan-speed').value, 10);
+    }
+
+    heatmapCanvas.addEventListener('click', (e) => {
+      const rect = heatmapCanvas.getBoundingClientRect();
+      const normX = (e.clientX - rect.left) / rect.width;
+      const normY = (e.clientY - rect.top) / rect.height;
+      const rssi = calculateRSSIAt(normX, normY);
+      state.heatmapSamples.push({ x: normX, y: normY, rssi });
+      appendSerialLog(`[PROBE] (${normX.toFixed(2)}, ${normY.toFixed(2)}) -> RSSI: ${rssi} dBm`);
+      updateLiveRSSIDisplay(rssi);
+    });
+
+    heatmapCanvas.addEventListener('mousemove', (e) => {
+      const rect = heatmapCanvas.getBoundingClientRect();
+      const normX = (e.clientX - rect.left) / rect.width;
+      const normY = (e.clientY - rect.top) / rect.height;
+      const estRSSI = calculateRSSIAt(normX, normY);
+      document.getElementById('canvas-coords').textContent =
+        `Pos: (${Math.round(normX * 100)}%, ${Math.round(normY * 100)}%) | Est: ${estRSSI} dBm | Samples: ${state.heatmapSamples.length}`;
+    });
+
+    function getDaylightRSSIColor(rssi, alpha = 0.34) {
+      if (rssi >= -50) return `rgba(16, 185, 129, ${alpha})`; // Vibrant Emerald
+      if (rssi >= -72) return `rgba(245, 158, 11, ${alpha})`; // Sunny Amber
+      return `rgba(244, 63, 94, ${alpha})`; // Vibrant Coral-Rose
+    }
+
+    function renderHeatmapFrame() {
+      const w = heatmapCanvas.width;
+      const h = heatmapCanvas.height;
+      if (!w || !h) return;
+
+      hCtx.clearRect(0, 0, w, h);
+
+      // Clean blueprint grid on white background
+      hCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      hCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) {
+        hCtx.beginPath(); hCtx.moveTo(x, 0); hCtx.lineTo(x, h); hCtx.stroke();
+      }
+      for (let y = 0; y < h; y += 32) {
+        hCtx.beginPath(); hCtx.moveTo(0, y); hCtx.lineTo(w, y); hCtx.stroke();
+      }
+
+      // Render vibrant translucent heatmap gradients
+      state.heatmapSamples.forEach(pt => {
+        const px = pt.x * w;
+        const py = pt.y * h;
+        const radius = Math.min(w, h) * 0.13;
+        const grad = hCtx.createRadialGradient(px, py, 2, px, py, radius);
+        grad.addColorStop(0, getDaylightRSSIColor(pt.rssi, 0.32));
+        grad.addColorStop(0.65, getDaylightRSSIColor(pt.rssi, 0.12));
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        hCtx.fillStyle = grad;
+        hCtx.beginPath();
+        hCtx.arc(px, py, radius, 0, Math.PI * 2);
+        hCtx.fill();
+      });
+
+      const fp = floorplans[state.floorplan];
+
+      // Architectural Slate-Indigo Walls
+      hCtx.strokeStyle = '#334155';
+      hCtx.lineWidth = 3.5;
+      hCtx.lineCap = 'round';
+      fp.walls.forEach(wall => {
+        hCtx.beginPath();
+        hCtx.moveTo(wall.x1 * w, wall.y1 * h);
+        hCtx.lineTo(wall.x2 * w, wall.y2 * h);
+        hCtx.stroke();
+      });
+
+      // Room Labels
+      hCtx.font = '700 11px "JetBrains Mono", monospace';
+      hCtx.fillStyle = '#475569';
+      hCtx.textAlign = 'center';
+      fp.rooms.forEach(room => {
+        hCtx.fillText(room.name, room.x * w, room.y * h);
+      });
+
+      // Routers & Expanding RF Waves
+      const showWaves = document.getElementById('toggle-waves')?.checked;
+      if (state.isScanning) {
+        state.wavePulse = (state.wavePulse + 0.012 * state.scanSpeed) % 1;
+      }
+
+      fp.routers.forEach(router => {
+        const rx = router.x * w;
+        const ry = router.y * h;
+
+        if (showWaves) {
+          for (let ring = 0; ring < 3; ring++) {
+            const progress = (state.wavePulse + ring * 0.33) % 1;
+            const curR = progress * Math.min(w, h) * 0.34;
+            hCtx.strokeStyle = `rgba(99, 102, 241, ${(1 - progress) * 0.55})`;
+            hCtx.lineWidth = 2;
+            hCtx.beginPath();
+            hCtx.arc(rx, ry, curR, 0, Math.PI * 2);
+            hCtx.stroke();
+          }
+        }
+
+        hCtx.fillStyle = '#6366F1';
+        hCtx.beginPath();
+        hCtx.arc(rx, ry, 8, 0, Math.PI * 2);
+        hCtx.fill();
+        hCtx.strokeStyle = '#FFFFFF';
+        hCtx.lineWidth = 2.5;
+        hCtx.stroke();
+
+        hCtx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+        hCtx.fillStyle = '#1E1B4B';
+        hCtx.fillText(router.label, rx, ry - 14);
+      });
+
+      // Autonomous ESP32 Rover Patrol
+      const wp = fp.waypoints[state.rover.targetIdx % fp.waypoints.length];
+      const tx = wp.x * w;
+      const ty = wp.y * h;
+
+      if (!state.rover.initialized) {
+        state.rover.x = tx;
+        state.rover.y = ty;
+        state.rover.initialized = true;
+      }
+
+      if (state.isScanning) {
+        const dx = tx - state.rover.x;
+        const dy = ty - state.rover.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const speed = 1.4 * state.scanSpeed;
+
+        if (dist < 6) {
+          state.rover.targetIdx = (state.rover.targetIdx + 1) % fp.waypoints.length;
+          const normX = state.rover.x / w;
+          const normY = state.rover.y / h;
+          const sampledRSSI = calculateRSSIAt(normX, normY);
+          state.heatmapSamples.push({ x: normX, y: normY, rssi: sampledRSSI });
+          if (state.heatmapSamples.length > 160) state.heatmapSamples.shift();
+          updateLiveRSSIDisplay(sampledRSSI);
+        } else {
+          state.rover.x += (dx / dist) * speed;
+          state.rover.y += (dy / dist) * speed;
+          state.rover.angle += 0.08 * state.scanSpeed;
+        }
+      }
+
+      // Rover Radar Cone
+      hCtx.save();
+      hCtx.translate(state.rover.x, state.rover.y);
+      hCtx.rotate(state.rover.angle);
+      const coneGrad = hCtx.createRadialGradient(0, 0, 2, 0, 0, 48);
+      coneGrad.addColorStop(0, 'rgba(6, 182, 212, 0.55)');
+      coneGrad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+      hCtx.fillStyle = coneGrad;
+      hCtx.beginPath();
+      hCtx.moveTo(0, 0);
+      hCtx.arc(0, 0, 48, -0.45, 0.45);
+      hCtx.closePath();
+      hCtx.fill();
+      hCtx.restore();
+
+      // Rover Node Body
+      hCtx.fillStyle = '#06B6D4';
+      hCtx.beginPath();
+      hCtx.arc(state.rover.x, state.rover.y, 9, 0, Math.PI * 2);
+      hCtx.fill();
+      hCtx.strokeStyle = '#FFFFFF';
+      hCtx.lineWidth = 2.5;
+      hCtx.stroke();
+
+      // Label Pill
+      hCtx.fillStyle = '#0F172A';
+      hCtx.beginPath();
+      hCtx.roundRect(state.rover.x - 36, state.rover.y + 13, 72, 18, 6);
+      hCtx.fill();
+      hCtx.font = '700 10px "JetBrains Mono", monospace';
+      hCtx.fillStyle = '#FFFFFF';
+      hCtx.fillText('ESP32-NODE', state.rover.x, state.rover.y + 25);
+    }
+
+    function updateLiveRSSIDisplay(rssi) {
+      const kpiRssi = document.getElementById('kpi-rssi');
+      const kpiZone = document.getElementById('kpi-zone');
+      if (kpiRssi) {
+        kpiRssi.textContent = rssi;
+        kpiRssi.className = `text-2xl sm:text-3xl font-mono font-extrabold ${
+          rssi >= -50 ? 'text-emerald-600' : rssi >= -72 ? 'text-amber-600' : 'text-rose-600'
+        }`;
+      }
+      if (kpiZone) {
+        kpiZone.textContent = rssi < -75 ? 'Zone: Shielded Dead Zone!' : 'Zone: Active Scan Grid';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. SERIAL LOG, AP LIST, ANOMALIES, SECURITY, SPECTRUM & RADAR
+    // -------------------------------------------------------------------------
+    function appendSerialLog(line) {
+      const el = document.getElementById('serial-log');
+      if (!el) return;
+      const ts = new Date().toLocaleTimeString('en-US', { hour12: false });
+      const div = document.createElement('div');
+      div.className = 'border-l-2 border-violet-400 pl-2 py-0.5 bg-slate-50/80 rounded-r';
+      div.innerHTML = `<span class="text-slate-400">[${ts}]</span> <span class="text-violet-800 font-semibold">${line}</span>`;
+      el.appendChild(div);
+      if (el.children.length > 30) el.removeChild(el.firstChild);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function renderAccessPoints() {
+      const container = document.getElementById('ap-list-container');
+      if (!container) return;
+      container.innerHTML = accessPoints.map(ap => {
+        const isRogue = ap.sec.includes('ROGUE');
+        return `
+          <div class="p-3 rounded-2xl ${isRogue ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} border flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-display font-bold ${isRogue ? 'text-rose-700' : 'text-slate-900'}">${ap.ssid}</span>
+                <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-white border border-slate-200 text-slate-600">CH ${ap.ch}</span>
+              </div>
+              <div class="text-[10px] font-mono text-slate-500 mt-0.5">${ap.bssid} • ${ap.sec}</div>
+            </div>
+            <div class="font-mono text-xs font-extrabold ${ap.rssi >= -50 ? 'text-emerald-600' : 'text-amber-600'}">${ap.rssi} dBm</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAnomalyCards() {
+      const grid = document.getElementById('anomaly-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = anomalies.map((item, idx) => `
+        <div style="animation-delay: ${idx * 85}ms;" class="module-stagger stagger-in glass-day card-aurora-hover rounded-3xl p-5 border-l-4 ${item.border} flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${item.badgeBg}">
+                ${item.severity} • ${item.id}
+              </span>
+              <span class="text-xs font-mono text-slate-400">${item.time}</span>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-2.5">${item.title}</h3>
+            <p class="text-xs font-mono font-semibold text-violet-600 mt-0.5">Location: ${item.zone}</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${item.desc}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs">
+            <span class="font-mono font-bold text-emerald-700">FIX: </span>
+            <span class="text-slate-700">${item.fix}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function simulateNewAnomaly() {
+      anomalies.unshift({
+        id: 'ANM-' + Math.floor(105 + Math.random() * 89),
+        title: 'Deauthentication Frame Flood Detected',
+        severity: 'CRITICAL',
+        badgeBg: 'bg-rose-100 text-rose-700',
+        border: 'border-l-rose-500',
+        zone: 'Main Server Lab (Ch 36)',
+        time: 'Just now',
+        desc: 'ESP32 captured 142 unsolicited 802.11 Deauth frames/sec targeting lab laptops.',
+        fix: 'Enforce 802.11w PMF Mandatory mode immediately.'
+      });
+      renderAnomalyCards();
+      document.getElementById('tab-anomaly-badge').textContent = anomalies.length;
+      showToast('CRITICAL RF Anomaly injected & logged!', 'danger');
+    }
+
+    const oscCanvas = document.getElementById('oscilloscopeCanvas');
+    const oscCtx = oscCanvas.getContext('2d');
+    function renderOscilloscope() {
+      const w = oscCanvas.width;
+      const h = oscCanvas.height;
+      if (!w || !h) return;
+
+      state.oscData.shift();
+      state.oscData.push(-41 + Math.sin(Date.now() * 0.006) * 4 + (Math.random() - 0.5) * 4);
+      state.oscNoise.shift();
+      const burst = Math.random() > 0.92 ? 18 : 0;
+      state.oscNoise.push(-78 + burst + (Math.random() - 0.5) * 6);
+
+      oscCtx.clearRect(0, 0, w, h);
+
+      oscCtx.strokeStyle = '#E2E8F0';
+      oscCtx.lineWidth = 1;
+      for (let y = 20; y < h; y += 35) {
+        oscCtx.beginPath(); oscCtx.moveTo(0, y); oscCtx.lineTo(w, y); oscCtx.stroke();
+      }
+
+      oscCtx.strokeStyle = '#06B6D4';
+      oscCtx.lineWidth = 2.5;
+      oscCtx.beginPath();
+      state.oscData.forEach((val, i) => {
+        const x = (i / (state.oscData.length - 1)) * w;
+        const y = h - ((val + 100) / 80) * h;
+        if (i === 0) oscCtx.moveTo(x, y); else oscCtx.lineTo(x, y);
+      });
+      oscCtx.stroke();
+
+      oscCtx.strokeStyle = '#F43F5E';
+      oscCtx.lineWidth = 2;
+      oscCtx.beginPath();
+      state.oscNoise.forEach((val, i) => {
+        const x = (i / (state.oscNoise.length - 1)) * w;
+        const y = h - ((val + 100) / 80) * h;
+        if (i === 0) oscCtx.moveTo(x, y); else oscCtx.lineTo(x, y);
+      });
+      oscCtx.stroke();
+    }
+
+    function renderSecurityAudit() {
+      const list = document.getElementById('security-checks-list');
+      if (!list) return;
+      const badgeStyles = {
+        PASS: 'bg-emerald-100 text-emerald-800',
+        WARN: 'bg-amber-100 text-amber-800',
+        FAIL: 'bg-rose-100 text-rose-800'
+      };
+      list.innerHTML = securityChecks.map((chk, idx) => `
+        <div style="animation-delay: ${idx * 70}ms;" class="module-stagger stagger-in card-aurora-hover p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-full ${badgeStyles[chk.status]}">${chk.status}</span>
+              <span class="font-display font-bold text-sm text-slate-900">${chk.name}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">${chk.detail}</p>
+          </div>
+          <span class="text-xs font-mono text-slate-500">Risk: <strong class="text-slate-800">${chk.risk}</strong></span>
+        </div>
+      `).join('');
+
+      const ring = document.getElementById('sec-score-ring');
+      const scoreVal = document.getElementById('sec-score-val');
+      const gradeBadge = document.getElementById('sec-grade-badge');
+      if (ring && scoreVal) {
+        ring.style.strokeDashoffset = 314 - (314 * state.securityScore) / 100;
+        ring.style.stroke = state.securityScore >= 90 ? '#10B981' : '#F59E0B';
+        const prevVal = parseInt(scoreVal.textContent, 10) || 50;
+        animateNumberValue(scoreVal, prevVal, state.securityScore, '', 800);
+      }
+      if (gradeBadge) {
+        gradeBadge.textContent = state.securityScore >= 90 ? 'GRADE A+' : 'GRADE B-';
+        gradeBadge.className = state.securityScore >= 90
+          ? 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-800'
+          : 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800';
+      }
+    }
+
+    function runDeepSecurityAudit() {
+      showToast('Running active 802.11 probe & PMF audit via ESP32...', 'info');
+      setTimeout(() => {
+        document.getElementById('audit-timestamp').textContent = 'Verified: ' + new Date().toLocaleTimeString();
+        showToast('Security scan complete. 2 vulnerabilities found.', 'amber');
+      }, 800);
+    }
+
+    function applySecurityHardening() {
+      state.securityScore = 96;
+      securityChecks = securityChecks.map(c => ({
+        ...c,
+        status: 'PASS',
+        risk: 'Mitigated',
+        detail: c.status !== 'PASS' ? 'Hardened via simulated WPA3-SAE + Mandatory 802.11w PMF.' : c.detail
+      }));
+      renderSecurityAudit();
+      document.getElementById('report-sec-score').textContent = '96 / 100 (A+)';
+      showToast('Simulated security hardening applied! Score boosted to 96/100.', 'success');
+    }
+
+    const specCanvas = document.getElementById('spectrumCanvas');
+    const specCtx = specCanvas.getContext('2d');
+
+    function setBand(band) {
+      state.band = band;
+      document.getElementById('band-24').className = band === '2.4GHz'
+        ? 'px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-white text-violet-700 shadow-sm'
+        : 'px-4 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-600';
+      document.getElementById('band-5').className = band === '5GHz'
+        ? 'px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-white text-violet-700 shadow-sm'
+        : 'px-4 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-600';
+
+      if (band === '5GHz') {
+        document.getElementById('rec-channel-title').textContent = 'Channel 149 (5745 MHz)';
+        document.getElementById('rec-channel-desc').textContent = 'Clean 80 MHz UNII-3 block with zero DFS radar overlap.';
+        document.getElementById('cong-channel-title').textContent = 'Channel 36 (5180 MHz)';
+      } else {
+        document.getElementById('rec-channel-title').textContent = 'Channel 11 (2462 MHz)';
+        document.getElementById('rec-channel-desc').textContent = 'Zero overlapping neighbors. Switch from Channel 6 to boost throughput by +18%.';
+        document.getElementById('cong-channel-title').textContent = 'Channel 6 (2437 MHz)';
+      }
+      drawSpectrum();
+    }
+
+    function drawSpectrum() {
+      const w = specCanvas.width;
+      const h = specCanvas.height;
+      if (!w || !h) return;
+
+      specCtx.clearRect(0, 0, w, h);
+
+      // Subtle horizontal grid lines
+      specCtx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+      specCtx.lineWidth = 1;
+      for (let gy = 30; gy < h - 35; gy += 38) {
+        specCtx.beginPath();
+        specCtx.moveTo(40, gy);
+        specCtx.lineTo(w - 25, gy);
+        specCtx.stroke();
+      }
+
+      specCtx.strokeStyle = '#CBD5E1';
+      specCtx.lineWidth = 1.5;
+      specCtx.beginPath();
+      specCtx.moveTo(40, h - 35);
+      specCtx.lineTo(w - 25, h - 35);
+      specCtx.stroke();
+
+      const t = Date.now() * 0.003;
+      const curves = state.band === '2.4GHz'
+        ? [
+            { pos: 0.16, peak: 0.55 + Math.sin(t) * 0.04, width: 0.11, color: '#06B6D4', label: 'CH 1 (Guest)' },
+            { pos: 0.48, peak: 0.85 + Math.cos(t * 1.3) * 0.05, width: 0.13, color: '#F43F5E', label: 'CH 6 (CONGESTED - 4 APs)' },
+            { pos: 0.51, peak: 0.72 + Math.sin(t * 1.7) * 0.04, width: 0.12, color: '#F59E0B', label: '' },
+            { pos: 0.82, peak: 0.28 + Math.cos(t * 0.9) * 0.025, width: 0.11, color: '#10B981', label: 'CH 11 (OPTIMAL)' }
+          ]
+        : [
+            { pos: 0.20, peak: 0.78 + Math.sin(t * 1.2) * 0.04, width: 0.14, color: '#F59E0B', label: 'CH 36-48 (80MHz)' },
+            { pos: 0.52, peak: 0.42 + Math.cos(t) * 0.03, width: 0.12, color: '#06B6D4', label: 'CH 100 (DFS)' },
+            { pos: 0.82, peak: 0.22 + Math.sin(t * 0.8) * 0.02, width: 0.14, color: '#10B981', label: 'CH 149 (CLEAR)' }
+          ];
+
+      curves.forEach(c => {
+        const cx = 40 + c.pos * (w - 65);
+        const span = c.width * w;
+        const peakY = (h - 35) - c.peak * (h - 70);
+
+        specCtx.beginPath();
+        specCtx.moveTo(cx - span, h - 35);
+        specCtx.bezierCurveTo(cx - span * 0.45, h - 35, cx - span * 0.35, peakY, cx, peakY);
+        specCtx.bezierCurveTo(cx + span * 0.35, peakY, cx + span * 0.45, h - 35, cx + span, h - 35);
+        specCtx.closePath();
+
+        specCtx.fillStyle = c.color + '28';
+        specCtx.fill();
+        specCtx.strokeStyle = c.color;
+        specCtx.lineWidth = 3;
+        specCtx.stroke();
+
+        // Pulsing peak beacon dot
+        specCtx.fillStyle = c.color;
+        specCtx.beginPath();
+        specCtx.arc(cx, peakY, 4.5, 0, Math.PI * 2);
+        specCtx.fill();
+
+        if (c.label) {
+          specCtx.font = '700 11px "JetBrains Mono", monospace';
+          specCtx.fillStyle = c.color;
+          specCtx.textAlign = 'center';
+          specCtx.fillText(c.label, cx, peakY - 12);
+        }
+      });
+    }
+
+    const radarCanvas = document.getElementById('clientRadarCanvas');
+    const rCtx = radarCanvas.getContext('2d');
+
+    function renderClientRadar() {
+      const w = radarCanvas.width;
+      const h = radarCanvas.height;
+      if (!w || !h) return;
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(cx, cy) - 12;
+
+      rCtx.clearRect(0, 0, w, h);
+
+      rCtx.fillStyle = '#F8FAFC';
+      rCtx.beginPath();
+      rCtx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      rCtx.fill();
+
+      [0.33, 0.66, 1.0].forEach(ratio => {
+        rCtx.strokeStyle = 'rgba(99, 102, 241, 0.22)';
+        rCtx.lineWidth = 1.5;
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, maxR * ratio, 0, Math.PI * 2);
+        rCtx.stroke();
+      });
+
+      rCtx.beginPath();
+      rCtx.moveTo(cx - maxR, cy); rCtx.lineTo(cx + maxR, cy);
+      rCtx.moveTo(cx, cy - maxR); rCtx.lineTo(cx, cy + maxR);
+      rCtx.stroke();
+
+      state.radarAngle = (state.radarAngle + 0.03) % (Math.PI * 2);
+      rCtx.save();
+      rCtx.translate(cx, cy);
+      rCtx.rotate(state.radarAngle);
+      const sweepGrad = rCtx.createLinearGradient(0, 0, maxR, 0);
+      sweepGrad.addColorStop(0, 'rgba(6, 182, 212, 0.35)');
+      sweepGrad.addColorStop(1, 'rgba(124, 58, 237, 0.05)');
+      rCtx.fillStyle = sweepGrad;
+      rCtx.beginPath();
+      rCtx.moveTo(0, 0);
+      rCtx.arc(0, 0, maxR, -0.35, 0.35);
+      rCtx.closePath();
+      rCtx.fill();
+      rCtx.restore();
+
+      connectedClients.forEach((client, idx) => {
+        const bx = cx + Math.cos(client.angle) * (client.radius * maxR);
+        const by = cy + Math.sin(client.angle) * (client.radius * maxR);
+        const isRogue = client.status === 'Rogue' || client.status === 'Quarantined';
+        const dotColor = isRogue ? '#F43F5E' : client.status === 'IoT' ? '#06B6D4' : '#10B981';
+
+        // Animated sonar pulse halo around each detected device
+        const pulse = ((Date.now() * 0.0015 + idx * 0.25) % 1);
+        rCtx.strokeStyle = isRogue
+          ? `rgba(244, 63, 94, ${(1 - pulse) * 0.85})`
+          : `rgba(6, 182, 212, ${(1 - pulse) * 0.55})`;
+        rCtx.lineWidth = 1.8;
+        rCtx.beginPath();
+        rCtx.arc(bx, by, 5 + pulse * (isRogue ? 16 : 11), 0, Math.PI * 2);
+        rCtx.stroke();
+
+        rCtx.fillStyle = dotColor;
+        rCtx.beginPath();
+        rCtx.arc(bx, by, isRogue ? 6.5 : 5, 0, Math.PI * 2);
+        rCtx.fill();
+      });
+    }
+
+    function renderClientTable() {
+      const tbody = document.getElementById('client-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = connectedClients.map((c, idx) => {
+        const isRogue = c.status === 'Rogue';
+        const isQuarantined = c.status === 'Quarantined';
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 px-3 font-display font-bold text-slate-900">${c.name}</td>
+            <td class="py-3 px-3 font-mono text-slate-600">
+              <div>${c.mac}</div>
+              <div class="text-[10px] text-slate-400">${c.vendor}</div>
+            </td>
+            <td class="py-3 px-3 font-mono font-semibold text-violet-700">${c.rssi} dBm (${c.dist})</td>
+            <td class="py-3 px-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                isRogue ? 'bg-rose-100 text-rose-700'
+                : isQuarantined ? 'bg-amber-100 text-amber-800'
+                : 'bg-emerald-100 text-emerald-700'
+              }">${c.status.toUpperCase()}</span>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="toggleQuarantineClient(${idx})" class="px-3 py-1 rounded-xl text-[11px] font-display font-bold ${
+                isQuarantined
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+              } transition-all">
+                ${isQuarantined ? 'Release' : 'Quarantine'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleQuarantineClient(idx) {
+      const client = connectedClients[idx];
+      if (client.status === 'Quarantined') {
+        client.status = 'Trusted';
+        showToast(`Released ${client.mac} from quarantine.`, 'success');
+      } else {
+        client.status = 'Quarantined';
+        showToast(`MAC ${client.mac} blocked via ESP32 filter!`, 'danger');
+      }
+      renderClientTable();
+    }
+
+    function downloadReportJSON() {
+      const reportPayload = {
+        system: 'AetherPulse ESP32-S3 Spatial Intelligence',
+        timestamp: new Date().toISOString(),
+        floorplan: floorplans[state.floorplan].name,
+        securityScore: state.securityScore,
+        anomaliesDetected: anomalies,
+        scannedAccessPoints: accessPoints,
+        connectedClients: connectedClients
+      };
+      const blob = new Blob([JSON.stringify(reportPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AetherPulse_ESP32_Report_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Diagnostic JSON report downloaded!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. RESIZE HANDLERS & MAIN ANIMATION LOOP
+    // -------------------------------------------------------------------------
+    function resizeAllCanvases() {
+      [heroCanvas, heatmapCanvas, oscCanvas, specCanvas, radarCanvas].forEach(canvas => {
+        if (!canvas || !canvas.parentElement) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = rect.width;
+          canvas.height = rect.height;
+        }
+      });
+      drawSpectrum();
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    setInterval(() => {
+      if (state.isScanning && state.view === 'dashboard') {
+        const ch = [1, 6, 11, 36, 149][Math.floor(Math.random() * 5)];
+        const rssi = calculateRSSIAt(
+          state.rover.x / (heatmapCanvas.width || 800),
+          state.rover.y / (heatmapCanvas.height || 450)
+        );
+        appendSerialLog(`[CSI_RX] CH:${ch.toString().padStart(3, '0')} | RSSI:${rssi}dBm | SNR:${rssi + 92}dB`);
+      }
+      const tempEl = document.getElementById('hw-temp');
+      const ppsEl = document.getElementById('hw-pps');
+      if (tempEl) tempEl.textContent = (44.5 + Math.random() * 1.3).toFixed(1) + ' °C';
+      if (ppsEl) ppsEl.textContent = Math.floor(410 + Math.random() * 55) + ' pkts/sec';
+    }, 1100);
+
+    function mainLoop() {
+      if (state.view === 'home') {
+        renderHeroPreview();
+      } else {
+        renderHeatmapFrame();
+        if (state.activeTab === 'anomalies') renderOscilloscope();
+        if (state.activeTab === 'spectrum') drawSpectrum();
+        if (state.activeTab === 'radar') renderClientRadar();
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      renderHomeFeatures();
+      initHomeAnimations();
+      seedInitialHeatmap();
+      renderAccessPoints();
+      renderAnomalyCards();
+      renderSecurityAudit();
+      renderClientTable();
+      refreshOverallReport();
+      resizeAllCanvases();
+      appendSerialLog('ESP32-S3 Promiscuous Sniffer Initialized (115200 baud)');
+      appendSerialLog('Spatial Heatmap & Security Studio Ready.');
+      mainLoop();
+    };
+  </script>
+</body>
+</html>
